@@ -13,11 +13,15 @@ storage/*
 !storage/index.html
 
 # 支付密钥与收款码：真实运营时在后台上传，切勿提交
-pay/keys/*
-!pay/keys/.htaccess
-!pay/keys/说明-密钥放这里.txt
-pay/qr/*
-!pay/qr/说明-收款码放这里.txt
+# 按扩展名排除，保留目录内的说明文本
+pay/keys/*.pem
+pay/keys/*.key
+pay/keys/*.crt
+pay/qr/*.png
+pay/qr/*.jpg
+pay/qr/*.jpeg
+pay/qr/*.gif
+pay/qr/*.webp
 
 # 安装锁文件（装完才有，重装需删除）
 install/installed.lock
