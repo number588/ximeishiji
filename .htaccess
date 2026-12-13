@@ -1,0 +1,101 @@
+# ============================================================================
+# 版权所有 (c) amulet365
+# 联系邮箱：706306221@qq.com
+# 未经授权，不得复制、传播或用于商业用途。
+# ============================================================================
+
+# ============================================================================
+#  站点根目录 .htaccess —— 基础安全加固
+# ----------------------------------------------------------------------------
+#  1. 关闭目录浏览：默认 Apache 会把没有 index 的目录列成文件清单，
+#     storage/ 里的验证码日志就可能被直接下载 → 关闭后返回 403。
+#  2. 禁止访问源码/文档/日志/备份类文件（.log .sql .md .py .bak .env …）。
+#  3. 禁止访问以点开头的隐藏文件（.git / .env / .htaccess 自身）。
+#
+#  ★ 说明：本文件只在 Apache + AllowOverride All 时生效；
+#    如果换 Nginx，需要把这些规则写进 server 配置（见文件末尾注释）。
+# ============================================================================
+
+# ---- 1. 关闭目录索引 ----
+Options -Indexes
+
+# ---- 1.5 老站静态化 URL 兼容（RewriteEngine） ----
+#   旧站用的是 index-{加密串}.html / article_1-{code}-{type}.html 这类伪静态地址，
+#   被搜索引擎收录或用户收藏后不能 404，这里统一转给现有入口处理。
+#   ★ 需要 Apache 开启 mod_rewrite + AllowOverride All；Nginx 见文件末尾注释。
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # 一级分类：index-MmQeabdedfiabdedfe.html → catalog.php?sec=MmQeabdedfiabdedfe
+    RewriteRule ^index-([A-Za-z0-9]+)\.html$ catalog.php?sec=$1 [L,QSA]
+    # 商品详情：article_1-{code}-{type}.html / topnews2-{code}-{type}.html → goods.php?code={code}
+    RewriteRule ^(?:article|article_1|topnews1|topnews2)-([A-Za-z0-9]+)-([0-9]+)\.html$ goods.php?code=$1 [L,QSA]
+</IfModule>
+
+# ---- 2. 禁止下载敏感后缀 ----
+<FilesMatch "\.(log|sql|md|py|bak|old|swp|ini|env|sh|yml|yaml|lock|json|dist)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---- 3. 禁止访问隐藏文件（.git/.env/.htaccess 等） ----
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---- 3.5 禁止直接访问「只允许被 include」的公共文件 ----
+#   global.php       数据库连接 + 全站变量（直接打开等于跑一遍数据库）
+#   zz_cracker.php   加解密函数库
+#   page.class.php   分页类
+#   hearder.php      旧版头部片段（已被 inc/tpl_header.php 取代）
+#   ★ 这些文件被 PHP include 时不受影响，只是不允许浏览器直接访问。
+<FilesMatch "^(global|zz_cracker|page\.class|hearder)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---- 4. 关掉 PHP 版本号等无用指纹（如果主机允许） ----
+<IfModule mod_headers.c>
+    Header unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ============================================================================
+#  Nginx 等价配置（迁移时参考）：
+#    location ~* \.(log|sql|md|py|bak|env)$ { deny all; }
+#    location ~ /\. { deny all; }
+#    autoindex off;
+#    location ^~ /storage/ { deny all; }
+#    location ^~ /inc/     { deny all; }
+# ============================================================================
+
+# ============================================================================
+#  强制 HTTPS（2026-10-30 预置）
+# ----------------------------------------------------------------------------
+#  买了 SSL 证书并确认网站能用 https:// 打开后，把下面 5 行的行首 # 去掉即可：
+#  全站 http 访问会 301 跳转到 https；会话 cookie 自动带 secure 标记（代码已适配）。
+#  ★ 改完先清浏览器缓存再验证；如果用了 CDN/反向代理，请优先在 CDN 上开启强制跳转。
+# ============================================================================
+# <IfModule mod_rewrite.c>
+# RewriteEngine On
+# RewriteCond %{HTTPS} !=on
+# RewriteCond %{HTTP:X-Forwarded-Proto} !https
+# RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+# </IfModule>

@@ -1,0 +1,125 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   pay.css —— 收银台样式（pay/cashier.php 专用，2026-10-29）
+   配色跟随站点主色 #FF5000，卡片样式与 user.css 的 .user-card 对齐
+   ========================================================================== */
+
+.xm-pay-card {
+    max-width: 460px;
+    margin: 28px auto;
+    text-align: center;
+}
+.xm-pay-card .pay-amount strong {
+    color: #FF5000;
+    font-size: 26px;
+}
+
+/* 通用支付按钮 */
+.xm-pay-btn {
+    display: inline-block;
+    width: 100%;
+    padding: 12px 0;
+    margin: 6px 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: #FF5000;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.xm-pay-btn:hover { background: #E64800; }
+
+/* 提示文字 */
+.xm-pay-tip {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #7A8698;
+    text-align: left;
+    background: #FFF8F5;
+    border: 1px solid #FFE3D6;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 10px 0;
+}
+.xm-pay-tip a { color: #FF5000; }
+
+/* 二维码容器（微信个人码 / 微信官方 code_url 共用） */
+.xm-qr-box {
+    background: #FBFCFD;
+    border: 1px solid #EDF0F4;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 12px 0;
+}
+.xm-qr-box img.xm-qr-img {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    background: #fff;
+    border-radius: 8px;
+}
+.xm-qr-box #wxqrcode {
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+}
+.xm-qr-box #wxqrcode img { border-radius: 8px; }
+
+.xm-qr-amount {
+    font-size: 15px;
+    color: #2B3440;
+    margin-bottom: 10px;
+}
+.xm-qr-amount strong {
+    color: #FF5000;
+    font-size: 24px;
+}
+.xm-qr-ref {
+    font-size: 14px;
+    color: #2B3440;
+    margin: 6px 0;
+}
+.xm-qr-ref b {
+    color: #FF5000;
+    letter-spacing: 2px;
+    user-select: all;   /* 长按/双击可复制 */
+}
+.xm-qr-tip {
+    font-size: 12.5px;
+    color: #7A8698;
+    line-height: 1.7;
+    margin: 6px 0 10px;
+}
+
+/* ---- 优惠券（收银台选券，2026-10-30） ---- */
+.xm-coupon-box {
+    margin: 14px 0; padding: 12px 14px;
+    border: 1.5px dashed #FFC9A8; border-radius: 12px;
+    background: #FFF9F5; font-size: 13px;
+}
+.xm-coupon-title { margin: 0 0 8px; font-weight: 700; color: #FF5000; }
+.xm-coupon-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 6px; border-radius: 8px; cursor: pointer;
+}
+.xm-coupon-row:hover { background: #FFF1EB; }
+.xm-coupon-amt { color: #FF5000; font-weight: 800; min-width: 52px; }
+.xm-coupon-name { color: #1E2A3A; }
+.xm-coupon-cond { margin-left: auto; color: #8A99A8; font-size: 12px; }
+.xm-coupon-btn {
+    margin-top: 8px; padding: 6px 16px; border: 0; border-radius: 999px;
+    background: #FF5000; color: #fff; font-size: 12.5px; cursor: pointer;
+}
+.xm-coupon-btn:hover { opacity: .88; }
+.xm-coupon-used { display: flex; align-items: center; gap: 10px; margin: 0; }
+.xm-coupon-used span { color: #C0392B; }
+.xm-coupon-none { margin: 0; color: #8A99A8; font-size: 12.5px; }
+.pay-origin { margin: -6px 0 8px; color: #8A99A8; font-size: 12.5px; }
+.pay-origin strong { color: #FF5000; }

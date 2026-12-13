@@ -1,0 +1,288 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/banner/base.css —— 首屏 Banner 公共骨架（所有皮肤共用）
+   --------------------------------------------------------------------------
+   皮肤文件（skin-xxx.css）只负责：背景、颜色、圆角、阴影、尺寸微调。
+   结构固定：
+     section.xm-banner.skin-xxx
+       └ .xm-banner-container
+           ├ .xm-banner-copy     左：徽标/标题/副标题/按钮/数据
+           └ .xm-banner-user     右：登录卡片
+   ========================================================================== */
+
+.xm-banner {
+    overflow: hidden;
+}
+
+.xm-banner-container {
+    max-width: var(--container-w);
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    flex-wrap: wrap;
+}
+
+/* —— 左：文案区 —— */
+.xm-banner-copy {
+    flex: 1 1 480px;
+    min-width: 320px;
+}
+
+.xm-banner-badge {
+    display: inline-block;
+    font-size: 13px;
+    line-height: 1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    letter-spacing: 1px;
+}
+
+.xm-banner-title {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 18px 0 12px;
+}
+
+.xm-banner-sub {
+    font-size: 18px;
+    line-height: 1.7;
+    margin: 0 0 26px;
+}
+
+.xm-banner-btns {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.xm-banner-btn {
+    display: inline-block;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 13px 30px;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease),
+                background 0.2s var(--ease), color 0.2s var(--ease);
+}
+
+.xm-banner-btn--primary:hover { transform: translateY(-2px); }
+.xm-banner-btn--ghost:hover   { transform: translateY(-2px); }
+
+.xm-banner-stats {
+    list-style: none;
+    display: flex;
+    gap: 40px;
+    margin: 30px 0 0;
+    padding: 0;
+}
+
+.xm-banner-stats li {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.xm-banner-stats strong {
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.xm-banner-stats span {
+    font-size: 13px;
+}
+
+/* —— 右：用户登录卡片 —— */
+.xm-banner-user {
+    flex: 0 0 300px;
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.xm-banner-user-top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.xm-banner-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+}
+
+.xm-banner-user-hello {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 170px;
+}
+
+/* 已登录时用真实头像图片替换 emoji 占位 */
+.xm-banner-avatar--img {
+    object-fit: cover;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* 已登录时的「退出登录」按钮：绿色实心胶囊，明确区别于登录态的橙/蓝主色 */
+.xm-banner-logout {
+    display: block;
+    flex: 1;
+    text-align: center;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 4px;          /* 加字距，中文字更饱满、更像按钮文字 */
+    text-indent: 4px;             /* 抵消 letter-spacing 造成的偏移 */
+    line-height: 1;
+    padding: 12px 0;
+    border-radius: 999px;
+    text-decoration: none;
+    cursor: pointer;
+    background: linear-gradient(135deg, #23B473, #1FA867);
+    box-shadow: 0 4px 12px rgba(31, 168, 103, 0.35);   /* 按钮投影，增强立体感 */
+    color: #FFFFFF !important;
+    transition: box-shadow 0.2s var(--ease, ease), background 0.2s var(--ease, ease),
+                transform 0.1s var(--ease, ease);
+}
+
+.xm-banner-logout:hover {
+    background: linear-gradient(135deg, #1FA867, #178F56);
+    box-shadow: 0 6px 16px rgba(31, 168, 103, 0.45);
+    transform: translateY(-1px);
+}
+
+.xm-banner-logout:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 6px rgba(31, 168, 103, 0.3);
+}
+
+.xm-banner-user-tip {
+    font-size: 13px;
+    margin: 4px 0 0;
+}
+
+.xm-banner-user-btns {
+    display: flex;
+    gap: 10px;
+    margin: 18px 0 0;
+}
+
+.xm-banner-login,
+.xm-banner-register {
+    flex: 1;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 11px 0;
+    border-radius: 999px;
+    text-decoration: none;
+    transition: opacity 0.2s var(--ease), background 0.2s var(--ease),
+                color 0.2s var(--ease);
+}
+
+.xm-banner-user-links {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 6px;
+    margin: 20px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid transparent;
+}
+
+.xm-banner-user-links a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+}
+
+.xm-banner-user-icon {
+    font-size: 22px;
+    line-height: 1;
+}
+
+/* —— 窄屏：卡片换行到文案下方，居中铺开 —— */
+@media (max-width: 900px) {
+    .xm-banner-container { justify-content: center; }
+    .xm-banner-copy      { text-align: center; }
+    .xm-banner-btns,
+    .xm-banner-stats     { justify-content: center; }
+    .xm-banner-user      { flex: 1 1 300px; max-width: 380px; }
+}
+
+/* ==========================================================================
+   未读消息红色数字（2026-10-29）
+   用户名下方一行 + 「消息中心」快捷入口右上角小圆点
+   ========================================================================== */
+a.xm-banner-user-top--link {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-decoration: none;
+    color: inherit;
+}
+a.xm-banner-user-top--link:hover .xm-banner-user-hello { text-decoration: underline; }
+
+.xm-banner-user-tip.has-unread { color: #FFD9CC; }
+
+/* 红色未读数字（用户名下方） */
+.xm-banner-unread {
+    display: inline-block;
+    min-width: 20px;
+    padding: 0 7px;
+    line-height: 20px;
+    border-radius: 999px;
+    background: #FF3B30;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    text-align: center;
+    margin-left: 4px;
+    box-shadow: 0 2px 6px rgba(255, 59, 48, 0.45);
+}
+
+/* 快捷入口「消息中心」右上角小红点数字 */
+.xm-banner-user-links li { position: relative; }
+.xm-banner-link-badge {
+    position: absolute;
+    top: -6px;
+    right: 8px;
+    min-width: 17px;
+    padding: 0 5px;
+    line-height: 17px;
+    border-radius: 999px;
+    background: #FF3B30;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-style: normal;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(255, 59, 48, 0.5);
+}

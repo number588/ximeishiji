@@ -1,0 +1,229 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/banner/skin-carousel.css —— 皮肤三：门户轮播风
+   --------------------------------------------------------------------------
+   结构级独立的皮肤：轮播大图（自动播放+圆点）+ 右侧广告图竖排 + 登录卡。
+   类似门户/电商首页的经典三栏 Banner，信息密度最高。
+   ========================================================================== */
+
+.skin-carousel {
+    background: linear-gradient(180deg, #F4F6F9 0%, var(--hero-fade-to, var(--xm-bg)) 100%);
+    padding: 24px 0 30px;
+}
+
+.skin-carousel .xm-banner-container--carousel {
+    display: grid;
+    grid-template-columns: 1fr 260px 300px;
+    gap: 14px;
+    align-items: stretch;
+}
+
+/* —— 轮播图 —— */
+.xm-carousel {
+    position: relative;
+    border-radius: var(--radius-md, 12px);
+    overflow: hidden;
+    min-height: 320px;
+    box-shadow: 0 10px 30px rgba(30, 42, 58, 0.12);
+}
+
+.xm-carousel-track {
+    position: absolute;
+    inset: 0;
+}
+
+.xm-carousel-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(1.04);
+    transition: opacity 0.6s var(--ease), transform 0.6s var(--ease), visibility 0.6s;
+    display: block;
+    text-decoration: none;
+}
+
+.xm-carousel-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+.xm-carousel-slide img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+/* 无图时的占位装饰图标 */
+.xm-carousel-deco {
+    position: absolute;
+    right: 6%;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 120px;
+    opacity: 0.35;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.2));
+}
+
+.xm-carousel-caption {
+    position: absolute;
+    left: 36px;
+    bottom: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.xm-carousel-caption strong {
+    color: #FFFFFF;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.xm-carousel-caption span {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 15px;
+}
+
+/* 圆点 */
+.xm-carousel-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    z-index: 2;
+}
+
+.xm-carousel-dot {
+    width: 22px;
+    height: 5px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.25s var(--ease), width 0.25s var(--ease);
+}
+
+.xm-carousel-dot.is-active {
+    background: #FFFFFF;
+    width: 32px;
+}
+
+/* —— 广告图 ×2（右一栏竖排） —— */
+.xm-banner-ads {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.xm-banner-ad {
+    flex: 1;
+    border-radius: var(--radius-md, 12px);
+    overflow: hidden;
+    position: relative;
+    display: block;
+    text-decoration: none;
+    min-height: 150px;
+    box-shadow: 0 8px 22px rgba(30, 42, 58, 0.10);
+    transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.xm-banner-ad:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px rgba(30, 42, 58, 0.18);
+}
+
+.xm-banner-ad img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.xm-banner-ad-copy {
+    position: relative;
+    z-index: 1;
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.xm-banner-ad-copy strong {
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.xm-banner-ad-copy span {
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+}
+
+/* —— 登录卡在轮播布局下铺满右栏高度 —— */
+.skin-carousel .xm-banner-user {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    background: #FFFFFF;
+    border: 1px solid var(--xm-border, #E2E8F0);
+    box-shadow: 0 8px 22px rgba(30, 42, 58, 0.08);
+}
+
+.skin-carousel .xm-banner-user-btns { margin-bottom: 2px; }
+.skin-carousel .xm-banner-user-links { flex: 1; align-content: space-evenly; }
+
+.skin-carousel .xm-banner-avatar {
+    background: linear-gradient(135deg, #FFF1EB, #FFE3D4);
+    border: 1px solid #FFD9C4;
+}
+.skin-carousel .xm-banner-user-hello { color: var(--xm-text, #1E2A3A); }
+.skin-carousel .xm-banner-user-tip   { color: var(--xm-text-muted, #8A99A8); }
+
+.skin-carousel .xm-banner-login {
+    background: var(--xm-primary, #FF5000);
+    color: #FFFFFF;
+}
+.skin-carousel .xm-banner-login:hover { background: var(--xm-primary-dark, #E04600); }
+
+.skin-carousel .xm-banner-register {
+    background: var(--xm-primary-light, #FFF1EB);
+    color: #FF5000;
+}
+.skin-carousel .xm-banner-register:hover { background: #FFE3D4; }
+
+.skin-carousel .xm-banner-user-links {
+    border-top-color: var(--xm-border, #E2E8F0);
+}
+.skin-carousel .xm-banner-user-links a       { color: var(--xm-text-sub, #4A5A6A); }
+.skin-carousel .xm-banner-user-links a:hover { color: var(--xm-primary, #FF5000); }
+
+/* —— 响应式 —— */
+@media (max-width: 1100px) {
+    .skin-carousel .xm-banner-container--carousel {
+        grid-template-columns: 1fr 300px;
+    }
+    .xm-banner-ads { flex-direction: row; grid-column: 1 / -1; }
+    .xm-banner-ad  { min-height: 120px; }
+}
+@media (max-width: 900px) {
+    .skin-carousel .xm-banner-container--carousel { grid-template-columns: 1fr; }
+    .xm-carousel { min-height: 240px; }
+    .xm-banner-user { max-width: 420px; margin: 0 auto; width: 100%; }
+}

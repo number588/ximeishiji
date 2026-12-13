@@ -1,0 +1,78 @@
+# ============================================================================
+# 版权所有 (c) amulet365
+# 联系邮箱：706306221@qq.com
+# 未经授权，不得复制、传播或用于商业用途。
+# ============================================================================
+
+# ============================================================================
+#  admin/.htaccess —— 后台目录专项加固
+# ----------------------------------------------------------------------------
+#  1. 关闭目录索引：防止有人直接打开 /admin/ 看到全部后台页面的文件名清单
+#  2. 禁止浏览器直接访问「只能被 include」的公共代码：
+#       admin/inc/   统一入口、布局模板、编辑器封装、上传工具
+#       admin/sql/   建表脚本（含表结构与初始数据）
+#     ★ 这些文件被 PHP require 时不受影响，只是不允许直接请求。
+#     ★ 为什么必须挡：inc/init.php 直接访问会完整跑一遍 bootstrap（连库、开会话），
+#       既不安全也浪费资源；布局模板被直接打开还可能暴露菜单结构。
+#  3. 回应头标记 noindex：让搜索引擎不收录后台
+#     ★ 刻意不写进 robots.txt —— robots.txt 是公开文件，
+#       在里面写 Disallow: /admin/ 等于主动告诉扫描器「后台在这里」。
+#       用响应头只有真正访问到的人才知道，不会反向暴露路径。
+#
+#  注意：本文件只在 Apache + AllowOverride All 时生效。
+# ============================================================================
+
+# ---- 1. 关闭目录索引 ----
+Options -Indexes
+
+# ---- 2. 拦截内部代码目录（返回 403） ----
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # admin/inc/* 与 admin/sql/* 一律拒绝
+    RewriteRule ^(inc|sql)/ - [F,L]
+
+    # 隐藏文件（.htaccess 自身、编辑器产生的 .swp 等）
+    RewriteRule (^|/)\. - [F,L]
+</IfModule>
+
+# ---- 2.5 没开 rewrite 时的兜底（旧式写法，仅拦 sql 后缀） ----
+<FilesMatch "\.(sql|md|bak|log|ini|env|lock)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ============================================================================
+#  【可选】隐藏后台入口 —— 需要用的时候把下面 7 行的 # 去掉
+# ----------------------------------------------------------------------------
+#  开启后：必须访问 /admin/?k=你的密钥 才能进来，key 不对直接 404
+#  （故意用 404 而不是 403：403 等于承认「这里有个后台，只是不让你进」）
+#
+#  ★ 三层防护的取舍（自己判断，都做完也不冲突）：
+#    · 只靠强密码 + 失败锁定 + 验证码  → 已经能挡住绝大多数爆破，最省心
+#    · 再加秘密参数                     → 挡掉不认识 key 的一切扫描，代价是 URL 变长
+#    · 再把目录改名（如 /console-x7k2/）→ 连 URL 都猜不到，代价是书签要改
+#  ★ 提醒：改完密钥就等于改了入口地址，务必记在自己电脑上，别只记在浏览器书签里。
+# ============================================================================
+# <IfModule mod_rewrite.c>
+#     RewriteEngine On
+#     # 密钥改成你自己的随机串（字母+数字，12 位以上）
+#     RewriteCond %{QUERY_STRING} !(^|&)k=ChangeThisKey123(&|$)
+#     RewriteCond %{REQUEST_URI} !/admin/assets/
+#     RewriteCond %{REQUEST_URI} !/admin/captcha\.php
+#     RewriteRule .* - [R=404,L]
+# </IfModule>
+
+# ---- 3. 禁止搜索引擎收录后台 ----
+<IfModule mod_headers.c>
+    Header always set X-Robots-Tag "noindex, nofollow, noarchive"
+
+    # 后台页面不缓存，避免公用电脑上点「后退」还能看到已登录页面
+    Header always set Cache-Control "no-store, no-cache, must-revalidate, private"
+    Header always set Pragma "no-cache"
+</IfModule>

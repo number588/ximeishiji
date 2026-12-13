@@ -1,0 +1,1567 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   西美市集 · 网站样式表（index.css）
+   --------------------------------------------------------------------------
+   被谁引用：
+     index.php   <link href="css/index.css">    ← 首页（用到全部模块）
+     hearder.php <link href="css/hearder.css">  ← 公共头部页
+   注意：css/hearder.css 与本文件内容相同（同一份样式的两个入口），
+        改样式请改本文件，改完同步复制一份到 hearder.css，避免两处不一致。
+
+   本文件两部分内容相互独立，可分开维护：
+     【头部部分】03 ~ 14 —— header / 搜索框 / 导航 / Mega Menu
+     【首页部分】17 ~ 20 —— Banner / 产品展示区 / 跟随红框 / 产品区响应式
+   15 为动效降级与打印，16 为自定义 Logo 字体模板（默认注释状态）。
+
+   配套脚本：js/index.js（产品红框依赖第 19 节的 .product-hover-ring 样式）
+
+   文件结构（按加载顺序）：
+     00. 设计变量（Design Tokens）—— 所有颜色/尺寸集中在此，改一处即可全站生效
+     01. 全局重置与基础排版
+     02. 布局容器 .container
+     03. 头部主容器 .header / .header-content
+     04. Logo 区 .logo-area（含向左偏移控制）
+     05. 头部搜索区 .header-search（长条形搜索框，边框 #FF5000）
+     06. 导航区 .nav（含整组左右偏移 --nav-offset）
+     07. 全部分类触发按钮 .mega-menu-trigger
+     08. 头部分隔线 .header-divider
+     09. Mega Menu 开关（纯 CSS checkbox 方案）
+     10. Mega Menu 面板 .mega-menu-panel
+     11. 一级分类列表 .mega-categories
+     12. 二级分类面板 .mega-subcategories
+     13. 遮罩层 .menu-overlay
+     14. 响应式断点（1024 / 900 / 768 / 560）
+     15. 动效降级与打印样式
+     16. 自定义 Logo 字体（可选，默认注释）
+     17. 首屏 Banner .hero
+     18. 产品展示区 .product-showcase（一排 N 个产品卡，含可调变量速查表）
+     19. 产品区「跟随红框」.product-hover-ring（JS 驱动）
+     20. 产品展示区响应式
+     21. 分页区（经典翻页条 / 下滑加载提示条 / 空状态）—— 首页与分类页共用
+   ========================================================================== */
+
+
+/* ==========================================================================
+   00. 设计变量（Design Tokens）
+   作用：集中管理主题色、圆角、阴影、头部高度等；修改这里即可全局生效
+   ========================================================================== */
+:root {
+    /* —— 品牌主色 —— */
+    --xm-primary:        #FF5000;   /* 主色：橙红，用于 Logo 渐变、搜索框边框、按钮 */
+    --xm-primary-dark:   #E04600;   /* 主色加深：按钮 hover / 按下态 */
+    --xm-primary-light:  #FFF1EB;   /* 主色浅底：分类高亮背景、热搜词底色 */
+    --xm-primary-hover:  #FF6A26;   /* 主色提亮：导航 hover、链接 hover */
+
+    /* —— 中性色 —— */
+    --xm-text:           #1E2A3A;   /* 主文字色（深蓝灰） */
+    --xm-text-sub:       #4A5A6A;   /* 次要文字（分类链接等） */
+    --xm-text-muted:     #8A99A8;   /* 弱化文字（占位符、辅助说明） */
+    --xm-border:         #E2E8F0;   /* 常规分割线 / 描边 */
+
+    /* ★★★ 页面背景色（整站底色）★★★
+       当前是纯白 #FFFFFF；想换回浅灰底就把 #FFFFFF 改成 #F4F6F9。
+       ★ 只改这一个值：body、商品区、首屏过渡层会一起变（三处都引用了它） */
+    --xm-bg:             #FFFFFF;   /* 页面背景 */
+    --xm-bg-hover:       #F8F9FA;   /* 列表项 hover 背景 */
+
+    /* —— 页面宽度 —— */
+    --container-w:       1440px;    /* ★ 内容区最大宽度（想整体更宽直接改这里，如 1600px） */
+    --container-pad:     24px;      /* 常规内容区左右安全边距 */
+
+    /* —— 头部尺寸 —— */
+    /* Mega Menu 面板 top 依赖此高度；页面加载后会由 JS 按真实高度自动校正 */
+    --header-h:          74px;      /* 头部总高 = 上下 padding 16 + 搜索框 40 + 16 */
+    --header-pad-y:      16px;      /* 头部上下内边距 */
+    --header-pad-l:      40px;      /* ★ 头部左侧留白：腾出空间让 Logo 继续左移 */
+    --header-pad-r:      8px;      /* ★ 头部右侧留白：数值越小，导航越贴页面右边缘 */
+    --header-shadow:     0 4px 12px rgba(0, 0, 0, 0.04);
+
+    /* —— Logo —— */
+    /* ★ Logo 向左偏移量（想再左移就加大负值）
+       注意：容器宽 1440px，屏幕窄于 1440 时容器已贴边，过大的负值会把 Logo 切出屏幕；
+       1440px 以下的断点已自动收敛为安全值，无需手动处理 */
+    --logo-offset:       -100px;
+    --logo-size:         35px;      /* ★ Logo 字号 */
+    --logo-weight:       900;       /* ★ 字重：100~900，中文建议 700/800/900 */
+    --logo-tracking:     0.5px;     /* ★ 字间距：想更松散就加大，如 2px；负数变紧凑 */
+    --logo-line-height:  1.2;       /* 行高，影响 Logo 占据的垂直空间 */
+
+    /* ★ Logo 字体：默认跟随全站字体；想换字体直接改这里
+       例（更方正厚重）："Source Han Sans CN", "Noto Sans SC", "PingFang SC", sans-serif
+       例（更圆润醒目）："HYQiHei", "HarmonyOS Sans SC", "PingFang SC", sans-serif
+       用网络字体需先在 CSS 顶部加 @font-face（见文件末尾注释） */
+    --logo-font:         inherit;
+
+    /* ★ Logo 渐变色：两端色值相同即为纯色
+       当前是橙红渐变；想换纯色就把 from / to 设成同一个值 */
+    --logo-color-from:   #FF6000;   /* 渐变起点色 */
+    --logo-color-to:     #E77000;   /* 渐变终点色 */
+    --logo-angle:        135deg;    /* 渐变角度：90deg 从左到右，180deg 从上到下 */
+    --logo-fallback:     #FF5000;   /* 不支持背景裁切的老浏览器兜底纯色 */
+
+    /* —— 搜索区 —— */
+    --search-h:          40px;      /* 搜索框高度 */
+    --search-max-w:      820px;     /* ★ 搜索框最大宽度（越大约"长"） */
+    --search-min-w:      220px;     /* 搜索框最小宽度（窄屏收缩下限） */
+    --search-offset:     50px;       /* ★ 搜索框左右位置：正值向右移，负值向左移（贴向 Logo） */
+    --search-radius:     999px;     /* 胶囊圆角 */
+    --search-border-w:   2px;       /* 边框粗细 */
+
+    /* —— 导航区 —— */
+    --nav-gap:           28px;      /* 导航项之间的间距 */
+    --nav-offset:        0px;       /* ★ 整组导航水平偏移：正值右移、负值左移（如 -60px） */
+
+    /* —— 通用 —— */
+    --radius-sm:         8px;
+    --radius-md:         12px;
+    --ease:              cubic-bezier(0.4, 0, 0.2, 1);  /* 统一缓动曲线 */
+
+    /* ======================================================================
+       ★ 首屏 Banner（.hero）与产品展示区（.product-showcase）专用变量
+          —— 所有可调项都集中在这里，HTML 不用动，改数字即可换风格
+       ====================================================================== */
+
+    /* —— Banner 背景：径向渐变，光源位置 + 两端颜色 —— */
+    --hero-bg-angle:     circle at 12% 28%;   /* 光源位置（circle at X% Y%） */
+    --hero-bg-1:         #2C3E50;             /* 渐变第一段（靠近光源，偏亮） */
+    --hero-bg-2:         #1A252F;             /* 渐变第二段（边缘，偏暗） */
+    --hero-pad-y:        70px;                /* Banner 上下留白 */
+    --hero-pad-b:        80px;                /* Banner 底部留白（含过渡层） */
+    --hero-title-size:   46px;                /* 主标语字号 */
+    --hero-title-color:  #FFFFFF;             /* 主标语颜色 */
+    --hero-sub-size:     20px;                /* 副标语字号 */
+    --hero-sub-color:    rgba(255,255,255,0.9); /* 副标语颜色 */
+    --hero-sub-mb:       35px;                /* 副标语与下方内容的间距 */
+    --hero-fade-h:       40px;                /* 底部渐隐过渡层高度（让 Banner 与页面自然衔接） */
+    --hero-fade-to:      var(--xm-bg);        /* 过渡层的目标色 = 页面背景色（跟随 --xm-bg） */
+
+    /* ======================================================================
+       ★ 产品展示区（.product-showcase）专用变量
+          —— 布局 / 文字（大小·颜色·字体）/ 交互 全部在这里调
+       ====================================================================== */
+
+    /* —— 整体尺寸 —— */
+    --ps-bg:             #FFFFFF;           /* ★ 商品区背景：默认跟随页面白底；
+                                                想让商品区单独用浅灰底，改成 #F4F6F9 */
+    --ps-container-w:    1760px;            /* ★ 产品区内容区宽度：想更大就改大（如 1920px） */
+    --ps-side-pad:       12px;              /* ★ 每行商品左右的留白（两侧空白，想更宽就加大） */
+    --ps-cols:           6;                 /* ★ 一排显示几个（改成 5/8 立即生效） */
+    --ps-img-w:          250px;             /* ★ 商品图基准宽度：每列至少这么宽，容器越宽图越大 */
+    --ps-gap:            12px;              /* 卡片之间的间距 */
+    --ps-pad-y:          30px;              /* 整个区块上下留白 */
+    --ps-title-size:     30px;              /* "今日特惠"标题字号 */
+
+    /* —— 商品图 —— */
+    --ps-img-radius:     10px;              /* ★ 商品图片圆角 */
+    /* 说明：图片高度不单独设，用 aspect-ratio:1/1 自动等于宽度，
+           所以只要列宽 ≥ --ps-img-w，图片就 ≥ 250×250 且永远是正方形 */
+
+    /* —— 图片右上角小叉号按钮 —— */
+    --ps-plus-size:      22px;              /* 叉号按钮直径 */
+    --ps-plus-color:     rgba(0,0,0,0.30);  /* 叉号默认颜色（淡灰，不抢眼） */
+    --ps-plus-hover-bg:  #FFFFFF;           /* 鼠标滑过时的圆形底 */
+    --ps-plus-hover-clr: #FF5000;           /* 鼠标滑过时的叉号颜色（醒目） */
+    --ps-plus-scale:     1.18;              /* 鼠标滑过时的放大倍数 */
+
+    /* —— 图片下方文字：商品标题 —— */
+    --ps-name-size:      16px;              /* ★ 标题字号 */
+    --ps-name-color:     #1E2A3A;           /* ★ 标题颜色 */
+    --ps-name-weight:    500;               /* ★ 标题字重（400 常规 / 500 中等 / 600 加粗） */
+    --ps-name-line:      1.35;              /* 标题行高 */
+    --ps-name-mt:        10px;              /* 标题与图片的距离 */
+    --ps-name-offset:    5px;               /* ★ 标题左右移动：正值向右、负值向左（如 8px / -8px） */
+
+    /* —— 图片下方文字：服务标签（包邮 / 官方直降 15% / 旗舰店）—— */
+    --ps-tag-size:       14px;              /* ★ 标签字号 */
+    --ps-tag-color:      #5A6A7A;           /* ★ 服务类标签颜色（包邮/旗舰店/京东超市） */
+    --ps-tag-promo-clr:  #FF5000;           /* ★ 促销类标签颜色（含"降/折"的，如官方直降 15%） */
+    --ps-tag-gap:        6px;               /* 标签之间的间距 */
+    --ps-tag-mt:         2px;               /* 标签行与标题的距离 */
+    --ps-tag-offset:     3px;               /* ★ 标签整行左右移动：正值向右、负值向左 */
+
+    /* —— 图片下方文字：价格 —— */
+    --ps-price-size:     19px;              /* ★ 现价字号 */
+    --ps-price-color:    #FF5000;           /* ★ 现价颜色（¥ 和小数部分同色） */
+    --ps-price-weight:   800;               /* ★ 现价字重 */
+    --ps-price-font:     "DIN Alternate", "Helvetica Neue", Arial, sans-serif; /* ★ 现价字体 */
+    --ps-symbol-ratio:   0.82;              /* ¥ 符号相对现价的比例（0.72 = 小一号） */
+    --ps-decimal-ratio:  0.66;              /* 小数部分（.00）相对现价的比例 */
+    --ps-price-mt:       4px;               /* 价格行与标签行的距离 */
+    --ps-price-offset:   5px;               /* ★ 价格行左右移动：正值向右、负值向左
+                                               （价格行是"左价格+右销量"两端对齐，
+                                                 整体平移不会破坏两端对齐） */
+
+    /* —— 图片下方文字：销量 —— */
+    --ps-sales-size:     12px;              /* ★ 销量字号 */
+    --ps-sales-color:    #8899AA;           /* ★ 销量颜色 */
+    --ps-sales-offset:   -10px;               /* ★ 销量左右移动：正值向右、负值向左
+                                               （单独微调销量，不影响左侧价格） */
+
+    /* —— 商品区统一字体 —— */
+    /* ★ 想换字体改这里，标题/标签/价格/销量全部跟着变（现价另有 --ps-price-font） */
+    --ps-font:           -apple-system, BlinkMacSystemFont, "Segoe UI",
+                         "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+
+    /* —— 悬停与红框 —— */
+    --ps-accent:         #FF5000;           /* 主色（红框、悬停强调），改这里可整体换色 */
+    --ps-lift:           -4px;              /* 悬停时卡片上浮距离 */
+    --ps-ring-w:         2px;               /* ★ 跟随红框的描边粗细 */
+    --ps-ring-radius:    12px;              /* ★ 跟随红框的圆角 */
+}
+
+
+/* ==========================================================================
+   01. 全局重置与基础排版
+   ========================================================================== */
+
+/* 清除默认外边距/内边距，并把盒模型统一为 border-box（padding 不撑破宽度） */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* 页面基础字体栈：优先系统字体，中文回退 PingFang / 微软雅黑 */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background-color: var(--xm-bg);
+    color: var(--xm-text);
+    line-height: 1.7;
+}
+
+/* 链接去掉下划线、继承父级颜色（颜色由各自模块单独定义） */
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+
+/* ==========================================================================
+   02. 布局容器
+   ========================================================================== */
+.container {
+    max-width: var(--container-w);    /* 内容区最大宽度，超大屏居中不拉伸 */
+    margin: 0 auto;                   /* 水平居中 */
+    padding: 0 var(--container-pad);  /* 左右安全边距，防止内容贴边 */
+}
+
+/* 头部容器单独加宽左右留白：
+   左留白大（--header-pad-l）配合 Logo 负 margin 实现"再往左"，
+   右留白小（--header-pad-r）让导航整体"再往右" */
+.header .container {
+    padding-left: var(--header-pad-l);
+    padding-right: var(--header-pad-r);
+}
+
+
+/* ==========================================================================
+   03. 头部主容器
+   ========================================================================== */
+.header {
+    background-color: #ffffff;
+    color: var(--xm-text);
+    padding: var(--header-pad-y) 0;
+    box-shadow: var(--header-shadow);
+    position: sticky;    /* 吸顶：滚动时头部固定在视口顶部 */
+    top: 0;
+    z-index: 200;        /* 高于 Mega Menu(199) 与遮罩(198)，保证头部始终可点击 */
+}
+
+/* 头部三栏：Logo（固定） | 搜索区（自适应伸缩） | 导航（固定） */
+.header-content {
+    display: flex;
+    align-items: center;          /* 三栏垂直居中对齐 */
+    justify-content: space-between;
+    gap: 24px;                    /* 三栏之间的最小间距 */
+}
+
+
+/* ==========================================================================
+   04. Logo 区
+   ========================================================================== */
+.logo-area {
+    display: flex;
+    align-items: baseline;        /* Logo 与副标题按文字基线对齐 */
+    gap: 8px;
+    flex: 0 0 auto;               /* 不参与伸缩，保持自然宽度 */
+    /* ★ 向左偏移：负 margin 把 Logo 往左推，吃掉 .header .container 的左内边距。
+         偏移量与 --header-pad-l 联动：offset 绝对值 < pad-l，Logo 才不会被裁掉 */
+    margin-left: var(--logo-offset);
+}
+
+/* Logo 图片（后台「基础设置」上传后启用，替代文字 Logo）
+   ★ 高度固定 42px：头部总高 --header-h 是 74px（上下 padding 16+16 + 内容 42），
+     图片再高会把头部撑开，导致「全部分类」面板的 top 计算错位。 */
+.logo-area .logo-link {
+    display: inline-flex;
+    align-items: center;
+}
+
+.logo-area .logo-img {
+    display: block;
+    height: 42px;
+    width: auto;
+    max-width: 300px;
+    object-fit: contain;
+}
+
+/* Logo 文字：渐变 + 背景裁切成文字形状
+   ⚠️ 改颜色请改 --logo-color-from / --logo-color-to，不要直接改这里的 color:
+      因为文字是透明的，颜色由 background 渐变透过文字显示出来 */
+.logo-area h1 {
+    font-family: var(--logo-font);
+    font-size: var(--logo-size);
+    font-weight: var(--logo-weight);
+    letter-spacing: var(--logo-tracking);
+    line-height: var(--logo-line-height);
+    background: linear-gradient(var(--logo-angle),
+                var(--logo-color-from) 0%,
+                var(--logo-color-to) 100%);
+    -webkit-background-clip: text;      /* 把背景裁剪成文字形状（WebKit / Safari） */
+    background-clip: text;              /* 标准属性 */
+    color: transparent;                 /* 文字本身透明，露出渐变背景 */
+    -webkit-text-fill-color: transparent;  /* Safari 需要这条才生效 */
+    white-space: nowrap;                /* 禁止换行 */
+    cursor: pointer;
+    transition: transform 0.25s var(--ease);
+}
+
+/* 老浏览器不支持 background-clip:text 时，退化成纯色，避免 Logo 变成隐形字 */
+@supports not ((-webkit-background-clip: text) or (background-clip: text)) {
+    .logo-area h1 {
+        background: none;
+        color: var(--logo-fallback);
+        -webkit-text-fill-color: var(--logo-fallback);
+    }
+}
+
+/* Logo 悬停轻微放大，增加点击反馈 */
+.logo-area a:hover h1 {
+    transform: scale(1.03);
+}
+
+/* Logo 右侧的副标题（当前为空 span，预留位） */
+.logo-area span {
+    font-size: 14px;
+    opacity: 0.75;
+    font-weight: 400;
+    color: var(--xm-text-muted);
+}
+
+
+/* ==========================================================================
+   05. 头部搜索区（新增模块）
+   结构：.header-search > form.search-form > .search-box
+                                            > .search-cate（前缀标签）
+                                            > input.search-input
+                                            > button.search-btn
+   ========================================================================== */
+
+/* 搜索区容器：占据中间剩余空间，并在空间不足时优先压缩 */
+.header-search {
+    flex: 1 1 var(--search-max-w);   /* 基准 720px，可伸可缩 */
+    max-width: var(--search-max-w);  /* 上限，防止超大屏拉太长 */
+    min-width: var(--search-min-w);  /* 下限，防止被导航挤没 */
+    display: block;
+    /* ★ 左右位置控制：默认 0（紧跟 Logo 右侧）
+         - 想往右挪：改成 40px / 80px 等正值
+         - 想往左贴 Logo：改成 -24px 等负值（不要小于 -24px，会和 Logo 重叠）
+         - 想在 Logo 与导航之间自动居中：把这行改成 margin-left: auto; */
+    margin-left: var(--search-offset);
+}
+
+/* 表单本身不设样式，仅撑满宽度 */
+.search-form {
+    width: 100%;
+}
+
+/* 搜索框外壳：橙色描边 + 胶囊圆角，内部用 flex 拼接三段 */
+.search-box {
+    display: flex;
+    align-items: center;
+    height: var(--search-h);
+    border: var(--search-border-w) solid var(--xm-primary);   /* ★ 边框色 #FF5000 */
+    border-radius: var(--search-radius);
+    background: #ffffff;
+    overflow: hidden;                 /* 让右侧按钮的圆角被外壳裁切 */
+    transition: box-shadow 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+/* 聚焦时整框发光，强化输入态（比只改边框更明显） */
+.search-box:focus-within {
+    border-color: var(--xm-primary-dark);
+    box-shadow: 0 0 0 3px rgba(255, 80, 0, 0.15);
+}
+
+/* 前缀标签："宝贝"（纯装饰，不参与提交） */
+.search-cate {
+    flex: 0 0 auto;
+    padding: 0 12px 0 16px;
+    font-size: 13px;
+    color: var(--xm-text-sub);
+    border-right: 1px solid var(--xm-border);
+    line-height: 1;
+    user-select: none;
+    white-space: nowrap;
+}
+
+/* 输入框：占满剩余空间，去掉浏览器默认边框与轮廓 */
+.search-input {
+    flex: 1 1 auto;
+    min-width: 0;                    /* 关键：允许 flex 子项被压缩，否则会撑破容器 */
+    height: 100%;
+    border: none;
+    outline: none;
+    padding: 0 14px;
+    font-size: 14px;
+    font-family: inherit;            /* 继承页面字体，避免浏览器默认字体跳变 */
+    color: var(--xm-text);
+    background: transparent;
+}
+
+/* 占位符颜色 */
+.search-input::placeholder {
+    color: var(--xm-text-muted);
+}
+
+/* 空值提交时的抖动/闪红提示（由 checkSearch() 添加 .is-empty） */
+.search-input.is-empty {
+    animation: xm-shake 0.35s var(--ease);
+    color: var(--xm-primary);
+}
+
+@keyframes xm-shake {
+    0%, 100% { transform: translateX(0); }
+    25%      { transform: translateX(-4px); }
+    75%      { transform: translateX(4px); }
+}
+
+/* 搜索按钮：实心橙底白字，宽度自适应文字 */
+.search-btn {
+    flex: 0 0 auto;
+    height: 100%;
+    padding: 0 22px;
+    border: none;
+    cursor: pointer;
+    background: var(--xm-primary);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s var(--ease);
+}
+
+.search-btn:hover {
+    background: var(--xm-primary-dark);
+}
+
+.search-btn:active {
+    background: #C63E00;             /* 按下态更深，模拟实体按钮 */
+}
+
+/* ==========================================================================
+   06. 导航区
+   ========================================================================== */
+.nav {
+    display: flex;
+    align-items: center;
+    gap: var(--nav-gap);            /* 导航项间距 */
+    color: var(--xm-text);
+    flex: 0 0 auto;                  /* 不伸缩，避免被搜索框挤压 */
+    margin-left: auto;               /* ★ 吃掉中间剩余空间，把整组导航推到最右侧 */
+
+    /* ★ 整组导航（五金/板材/卫浴/避坑 + 全部分类）水平偏移：
+       正值整体向右移，负值整体向左移，如 -60px / 40px
+       说明：这里只动导航，Logo 和搜索框不受影响；
+             如果想让整个头部内容区右边界变化，改 --header-pad-r */
+    transform: translateX(var(--nav-offset));
+}
+
+.nav a {
+    color: var(--xm-text);
+    font-size: 15px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.2s var(--ease);
+}
+
+/* 悬停变主色橙 */
+.nav a:hover {
+    color: var(--xm-primary);
+}
+
+
+/* ==========================================================================
+   07. 全部分类触发按钮
+   说明：label + checkbox 实现纯 CSS 展开，点击它等同于勾选 #megaMenuToggle
+   ========================================================================== */
+.mega-menu-trigger {
+    padding: 8px 18px;
+    border-radius: 30px;                       /* 胶囊造型 */
+    font-size: 15px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    /* 白底头部上用浅橙底 + 橙描边，保证可见性（原半透明白在白底几乎不可见） */
+    background: var(--xm-primary-light);
+    color: var(--xm-primary-dark);
+    border: 1px solid rgba(255, 80, 0, 0.35);
+    transition: background 0.2s var(--ease),
+                color 0.2s var(--ease),
+                box-shadow 0.2s var(--ease),
+                border-color 0.2s var(--ease);
+}
+
+.mega-menu-trigger:hover {
+    background: var(--xm-primary);
+    color: #ffffff;
+    border-color: var(--xm-primary);
+    box-shadow: 0 4px 12px rgba(255, 80, 0, 0.28);
+}
+
+/* 键盘可访问：Tab 聚焦时显示焦点环 */
+.mega-menu-trigger:focus-visible {
+    outline: 2px solid var(--xm-primary);
+    outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   08. 头部分隔线
+   ========================================================================== */
+.header-divider {
+    height: 2px;
+    /* 中间橙、两端透明的渐变线，比纯色线更柔和 */
+    background: linear-gradient(90deg, transparent, var(--xm-primary), transparent);
+    opacity: 0.35;
+}
+
+
+/* ==========================================================================
+   09. Mega Menu 开关（纯 CSS）
+   #megaMenuToggle 是隐藏 checkbox，:checked 时联动显示面板与遮罩
+   注意：选择器用的是通用兄弟 "~"，所以 checkbox 必须是面板/遮罩的前置兄弟节点
+   ========================================================================== */
+#megaMenuToggle {
+    display: none;                   /* 隐藏原生 checkbox，用 label 代替交互 */
+}
+
+#megaMenuToggle:checked ~ .mega-menu-panel {
+    display: block;                  /* 勾选 → 展开分类大面板 */
+}
+
+#megaMenuToggle:checked ~ .menu-overlay {
+    display: block;                  /* 勾选 → 同时显示遮罩（点击遮罩即关闭） */
+}
+
+
+/* ==========================================================================
+   10. Mega Menu 面板
+   ========================================================================== */
+.mega-menu-panel {
+    position: fixed;
+    top: var(--header-h);            /* ★ 紧贴头部下方；改头部高度请改 --header-h */
+    left: 0;
+    width: 100%;
+    background: #ffffff;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+    z-index: 199;                    /* 低于头部(200)，高于遮罩(198) */
+    display: none;                   /* 默认隐藏，由 checkbox 控制显示 */
+    border-top: 1px solid var(--xm-border);
+    border-bottom: 1px solid var(--xm-border);
+    max-height: calc(100vh - var(--header-h));  /* 不超过一屏，超出内部滚动 */
+    overflow-y: auto;
+    animation: xm-slide-down 0.22s var(--ease);  /* 展开时的下滑动画 */
+}
+
+@keyframes xm-slide-down {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 面板内部：左分类 + 右二级，两栏布局 */
+.mega-menu-inner {
+    max-width: var(--container-w);   /* 与头部同宽，面板左右边缘对齐页面内容 */
+    margin: 0 auto;
+    padding: 30px 24px;
+    display: flex;
+    gap: 40px;
+}
+
+
+/* ==========================================================================
+   11. 左侧一级分类列表
+   ========================================================================== */
+.mega-categories {
+    flex: 0 0 200px;                 /* 固定 200px 不伸缩 */
+    border-right: 1px solid var(--xm-border);
+    padding-right: 20px;
+    max-height: 500px;
+    overflow-y: auto;                /* 分类过多时内部滚动 */
+}
+
+.mega-category-item {
+    padding: 10px 16px;
+    margin-bottom: 4px;
+    border-radius: var(--radius-sm);
+    font-weight: 500;
+    color: #2C3E50;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+
+.mega-category-item:hover {
+    background: var(--xm-bg-hover);
+    color: var(--xm-primary);
+}
+
+/* 激活态（由 JS hover 时添加 .active，默认给第一项） */
+.mega-category-item.active {
+    background: var(--xm-primary-light);
+    color: var(--xm-primary-dark);
+    font-weight: 600;
+}
+
+/* 分类前的 emoji 图标 */
+.mega-category-item i {
+    font-style: normal;              /* 去掉 <i> 的斜体 */
+    font-size: 16px;
+    line-height: 1;
+}
+
+
+/* ==========================================================================
+   12. 右侧二级分类面板（由 JS 控制显示/隐藏）
+   ========================================================================== */
+.mega-subcategories {
+    flex: 1;                         /* 占满左栏之外的剩余宽度 */
+    position: relative;
+    min-width: 0;
+}
+
+/* 单个二级面板：默认隐藏，JS 切成 grid 显示 */
+.subcat-panel {
+    display: none;
+    grid-template-columns: repeat(4, 1fr);   /* 二级分类 4 列网格 */
+    gap: 20px 20px;
+    align-content: start;                    /* 行高按内容，不拉伸 */
+    width: 100%;
+}
+
+/* 兜底：JS 未执行时显示第一个面板（首屏不空白） */
+.subcat-panel:first-child {
+    display: grid;
+}
+
+/* —— 以下为分组标题样式预留（若二级结构改为分组展示，可直接启用） —— */
+.subcategory-group h4 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--xm-text);
+    margin-bottom: 16px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--xm-primary);
+    display: inline-block;
+}
+
+.subcategory-group ul {
+    list-style: none;
+}
+
+.subcategory-group li {
+    margin-bottom: 12px;
+}
+
+.subcategory-group a {
+    color: var(--xm-text-sub);
+    font-size: 14px;
+    transition: all 0.15s var(--ease);
+}
+
+.subcategory-group a:hover {
+    color: var(--xm-primary);
+    padding-left: 4px;               /* 悬停右移一点，形成"被推"的微交互 */
+}
+
+/* 二级分类链接（单层结构时走这条规则） */
+.mega-subcategories .subcat-panel > a {
+    font-size: 14px;
+    color: var(--xm-text-sub);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s var(--ease);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;         /* 名称过长显示省略号 */
+}
+
+.mega-subcategories .subcat-panel > a:hover {
+    color: var(--xm-primary);
+    background: var(--xm-primary-light);
+}
+
+/* "查看全部 →" 链接：跨满整行 */
+.view-more-link {
+    margin-top: 12px;
+    font-size: 13px;
+    grid-column: 1 / -1;             /* 从第一列跨到最后一列 */
+}
+
+.view-more-link a {
+    color: var(--xm-primary);
+    font-weight: 500;
+}
+
+.view-more-link a:hover {
+    text-decoration: underline;
+}
+
+
+/* ==========================================================================
+   13. 遮罩层
+   点击遮罩 = 取消 checkbox 勾选 = 关闭面板（label for 的妙用）
+   ========================================================================== */
+.menu-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(2px);      /* 背景轻微模糊，聚焦上层面板 */
+    z-index: 198;
+    display: none;
+    cursor: pointer;
+}
+
+
+/* ==========================================================================
+   14. 响应式断点
+   ========================================================================== */
+
+/* —— 1440px 及以下：容器已顶到屏幕边缘，Logo 的大幅负偏移会被切出屏幕 —— */
+@media (max-width: 1440px) {
+    :root {
+        --logo-offset: -32px;        /* 收敛为安全值：Logo 距屏幕边缘保持 8px */
+    }
+}
+
+/* —— 1024px：中等桌面，搜索框收窄、导航间距减小 —— */
+@media (max-width: 1024px) {
+    :root {
+        --header-pad-l: 28px;        /* 留白收紧，避免 Logo 负偏移溢出屏幕 */
+        --header-pad-r: 10px;
+        --logo-offset: -20px;
+        --search-max-w: 520px;
+    }
+    .nav {
+        gap: 18px;
+    }
+    .nav a {
+        font-size: 14px;
+    }
+    .mega-menu-trigger {
+        padding: 7px 14px;
+        font-size: 14px;
+    }
+}
+
+/* —— 900px：小屏 / 平板，Mega Menu 改为上下堆叠 —— */
+@media (max-width: 900px) {
+    :root {
+        --header-pad-l: 24px;
+        --header-pad-r: 10px;
+        --logo-offset: -16px;
+        --search-max-w: 360px;
+    }
+    .header-content {
+        gap: 16px;
+    }
+    .mega-menu-inner {
+        flex-direction: column;      /* 左分类栏改为横向在上方 */
+    }
+    .mega-categories {
+        flex: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--xm-border);
+        max-height: 200px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding-right: 0;
+        padding-bottom: 12px;
+    }
+    .mega-category-item {
+        width: calc(50% - 8px);      /* 两列平铺 */
+    }
+    .subcat-panel {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* —— 768px：导航换行，头部允许折行 —— */
+@media (max-width: 768px) {
+    :root {
+        --header-h: 128px;           /* 折行后头部变高（JS 会按真实高度再校正一次） */
+        --header-pad-l: 20px;
+        --header-pad-r: 10px;
+        --logo-offset: -12px;        /* 窄屏少偏移一点，避免贴边太近 */
+    }
+    .header-content {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .header-search {
+        order: 3;                    /* 搜索框移到第二行（Logo/导航之后） */
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+    .nav {
+        flex-wrap: wrap;
+        gap: 14px;
+        margin-left: auto;           /* 导航靠右 */
+    }
+}
+
+/* —— 560px：手机，进一步精简 —— */
+@media (max-width: 560px) {
+    :root {
+        --logo-size: 26px;
+        --search-h: 38px;
+        --header-h: 150px;
+        --header-pad-l: 16px;
+        --header-pad-r: 8px;
+        --logo-offset: -8px;
+    }
+    .container {
+        padding: 0 14px;
+    }
+    .search-cate {
+        display: none;               /* 前缀标签隐藏，给输入框让位 */
+    }
+    .search-btn {
+        padding: 0 14px;
+    }
+    .search-btn span {
+        display: none;               /* 只保留放大镜图标 */
+    }
+    .nav a {
+        font-size: 13px;
+    }
+    .subcat-panel {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+
+/* ==========================================================================
+   15. 动效降级与打印样式
+   ========================================================================== */
+
+/* 系统开启"减少动效"时关闭过渡与动画（无障碍友好） */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+    }
+}
+
+/* 打印时隐藏交互型元素，只保留 Logo */
+@media print {
+    .header {
+        position: static;
+        box-shadow: none;
+    }
+    .header-search,
+    .nav,
+    .mega-menu-panel,
+    .menu-overlay {
+        display: none !important;
+    }
+}
+
+
+/* ==========================================================================
+   16. 自定义 Logo 字体（可选，需要时取消注释并改文件路径）
+   --------------------------------------------------------------------------
+   用法：
+   1) 把字体文件放到 css/fonts/ 目录（如 MyLogoFont.woff2）
+   2) 取消下面 @font-face 的注释，改好 src 路径
+   3) 到 :root 里把 --logo-font 改成 "MyLogoFont", "PingFang SC", sans-serif
+   注意：中文字体体积大，建议只保留 Logo 用到的 4 个字（可用 fonttools 子集化）
+   ========================================================================== */
+/*
+@font-face {
+    font-family: "MyLogoFont";
+    src: url("fonts/MyLogoFont.woff2") format("woff2"),
+         url("fonts/MyLogoFont.woff")  format("woff");
+    font-weight: 700 900;
+    font-display: swap;              /* 字体未加载完先用系统字体顶上，避免白屏 */
+}
+*/
+
+
+
+
+/* ==========================================================================
+   17. 首屏 Banner（.hero）
+   --------------------------------------------------------------------------
+   结构：
+     section.hero > .container > [h2 主标语 / p 副标语 / ...自定义内容]
+   调样式：全部变量在 :root 的「Banner 专用变量」区
+     --hero-bg-1/-2     渐变两端颜色（想纯色就把两个值设成一样）
+     --hero-bg-angle    光源位置，circle at X% Y%
+     --hero-title-size  主标语字号 / --hero-sub-size 副标语字号
+     --hero-fade-h      底部渐隐层高度，设为 0 即与页面硬衔接
+   注意：--hero-fade-to 的颜色必须等于页面背景色，否则衔接处会有色带
+   ========================================================================== */
+.hero {
+    background: radial-gradient(var(--hero-bg-angle), var(--hero-bg-1), var(--hero-bg-2));
+    color: #FFFFFF;
+    padding: var(--hero-pad-y) 0 var(--hero-pad-b);
+    text-align: center;
+    position: relative;
+    overflow: hidden;              /* 裁掉溢出的光晕，避免出现横向滚动条 */
+    margin: 0;
+    border-top: none;
+}
+
+/* 底部渐隐层：让深色 Banner 平滑过渡到浅色页面背景（视觉上"融"进下一屏） */
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: var(--hero-fade-h);
+    background: linear-gradient(to top,
+                var(--hero-fade-to) 0%,
+                rgba(244, 246, 249, 0.7) 50%,
+                transparent 100%);
+    pointer-events: none;           /* 不遮挡鼠标事件 */
+}
+
+/* Banner 主标语 */
+.hero h2 {
+    font-size: var(--hero-title-size);
+    font-weight: 800;
+    margin-bottom: 18px;
+    letter-spacing: -0.5px;
+    color: var(--hero-title-color);
+    text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* Banner 副标语 */
+.hero p {
+    font-size: var(--hero-sub-size);
+    color: var(--hero-sub-color);
+    margin-bottom: var(--hero-sub-mb);
+    font-weight: 400;
+}
+
+
+/* ==========================================================================
+   18. 产品展示区（.product-showcase）—— 淘宝"猜你喜欢"式商品流
+   --------------------------------------------------------------------------
+   结构（每个产品卡 = 一层 <a> 包裹，整卡可点击）：
+     section.product-showcase > .container
+       ├ div.product-head        [标题 h2.product-title + a.product-more]
+       └ div.product-grid
+           └ a.product-card × N
+               ├ div.product-media   ① 方形圆角大图 + 右上角 .product-plus 小叉号
+               ├ h3.product-name     ② 商品标题（最多两行）
+               ├ div.product-tags    ③ 服务标签行（.product-tag × N）
+               └ div.product-price   ④ 价格行：.price-main（左）+ .price-sales（右）
+
+   --------------------------------------------------------------------------
+   ★★★ 可调变量速查（全部在 :root 的「产品展示区」区，改完即生效）★★★
+   --------------------------------------------------------------------------
+   【整体大小】
+     --ps-container-w   产品区内容区宽度（默认 1760px，比头部更宽 → 商品图更大）
+     --ps-side-pad      每行商品左右的留白（两侧空白，默认 12px）
+     --ps-cols          一排显示几个（默认 6；改 5/8 立即生效）
+     --ps-img-w         ★ 商品图基准宽度：每列至少这么宽（默认 250px），
+                        容器越宽图片越大；高度由 aspect-ratio:1/1 自动等于宽度，
+                        所以列宽 250px 时图片就是 250×250 的正方形
+     --ps-gap           卡片之间的间距
+     --ps-pad-y         整个区块上下留白
+
+   【商品图】
+     --ps-img-radius    商品图圆角
+
+   【图片右上角小叉号】
+     --ps-plus-size          叉号直径
+     --ps-plus-color         叉号默认颜色（淡灰，不抢眼）
+     --ps-plus-hover-bg      鼠标滑过时的圆形底（默认白色）
+     --ps-plus-hover-clr     鼠标滑过时的叉号颜色（默认主色，醒目）
+     --ps-plus-scale         鼠标滑过时的放大倍数
+
+   【图片下方文字 · 商品标题】
+     --ps-name-size / --ps-name-color / --ps-name-weight / --ps-name-line / --ps-name-mt
+     --ps-name-offset     ★ 左右移动：正值向右、负值向左
+
+   【图片下方文字 · 服务标签（包邮 / 官方直降 15% / 旗舰店）】
+     --ps-tag-size / --ps-tag-color（服务类灰色）/ --ps-tag-promo-clr（促销类主色）
+     --ps-tag-gap / --ps-tag-mt
+     --ps-tag-offset      ★ 整行标签左右移动
+
+   【图片下方文字 · 价格】
+     --ps-price-size / --ps-price-color / --ps-price-weight / --ps-price-font
+     --ps-symbol-ratio   ¥ 符号相对现价的比例
+     --ps-decimal-ratio  小数（.00）相对现价的比例
+     --ps-price-mt       价格行与上方标签行的距离
+     --ps-price-offset   ★ 整行价格（含右侧销量）左右移动
+
+   【图片下方文字 · 销量】
+     --ps-sales-size / --ps-sales-color
+     --ps-sales-offset   ★ 只移动销量文字本身，价格不动（想连价格一起动用 --ps-price-offset）
+
+   ★ 偏移量说明：四个 offset 都用 transform:translateX 实现，
+     是"纯视觉位移"——不会挤动下方元素、不会撑破卡片，
+     正值向右、负值向左，单位 px，默认 0px（不动）。
+
+   【字体（整体）】
+     --ps-font          商品区统一字体，标题/标签/价格/销量全部继承；
+                        只想换价格的字体，用 --ps-price-font
+
+   【悬停与红框】
+     --ps-accent        主色（红框用），改这里可整体换色
+     --ps-lift          悬停时卡片上浮距离
+     --ps-ring-w / --ps-ring-radius   跟随红框的粗细与圆角
+   --------------------------------------------------------------------------
+
+   ★ 卡片是"无底"设计（不铺白底、不加内边距），商品图直接压在浅灰背景上，
+     视觉上更接近参考效果；hover 时靠"跟随红框"（见模块 19）做高亮。
+   ★ 图片用 aspect-ratio: 1/1 锁定正方形，无论图片原始尺寸如何都不会变形。
+   ========================================================================== */
+.product-showcase {
+    padding: var(--ps-pad-y) 0;
+    background: var(--ps-bg);        /* ★ 商品区背景（变量在第 00 节，默认纯白 #FFFFFF） */
+    font-family: var(--ps-font);     /* ★ 商品区统一字体，标题/标签/价格/销量全部继承 */
+}
+
+/* 产品区容器单独加宽：比头部（--w-container）更宽，商品图随之更大 */
+.product-showcase .container {
+    max-width: var(--ps-container-w);
+}
+
+/* 区块标题行：左侧标题 + 右侧"查看更多" */
+.product-head {
+    display: flex;
+    align-items: baseline;           /* 以文字基线对齐，标题大、链接小也不歪 */
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.product-title {
+    font-size: var(--ps-title-size);
+    font-weight: 800;
+    color: var(--xm-text);
+    position: relative;
+    padding-left: 14px;              /* 给左侧竖条让出位置 */
+}
+
+/* 标题左侧的装饰竖条（主色） */
+.product-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--ps-accent);
+}
+
+.product-more {
+    font-size: 14px;
+    color: var(--xm-text-sub);
+    text-decoration: none;
+    white-space: nowrap;             /* 窄屏时不被截断，也避免把标题挤变形 */
+    flex-shrink: 0;                  /* 标题再长也不压缩"查看更多" */
+    transition: color 0.2s var(--ease);
+}
+
+.product-more:hover {
+    color: var(--ps-accent);
+}
+
+/* 产品网格：一排 --ps-cols 个，间距 --ps-gap，放不下自动换行
+   ★ minmax(--ps-img-w, 1fr)：每列"至少 --ps-img-w 宽，有剩余空间就平分"，
+     这样一行六个时每列 ≥ 250px（图片 ≥ 250×250），容器越宽图片越大；
+     容器变窄时列宽优先保 250px，放不下才会压缩，不会把图压扁。
+   ★ padding 是"每行商品左右的留白"：想让商品离区块边缘更远就加大 --ps-side-pad */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--ps-cols), minmax(var(--ps-img-w), 1fr));
+    gap: var(--ps-gap);
+    padding: 0 var(--ps-side-pad);
+}
+
+/* 单张产品卡：无底色、无内边距，整卡是一个链接 */
+.product-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    position: relative;              /* 供内部绝对定位元素（+ 按钮）参考 */
+    transition: transform 0.25s var(--ease);
+}
+
+/* 悬停时轻微上浮（红框由 .product-hover-ring 负责，见模块 19） */
+.product-card:hover {
+    transform: translateY(var(--ps-lift));
+}
+
+/* ① 商品图容器：4:3（与源图比例一致）+ 圆角，完整显示不裁切
+   —— 源图统一为 280×210 的 4:3，改成 1:1 会裁掉约 1/4 画面且轻微放大发虚 */
+.product-media {
+    position: relative;
+    aspect-ratio: 4 / 3;             /* 锁定 4:3，与商品源图比例一致 */
+    border-radius: var(--ps-img-radius);
+    overflow: hidden;                /* 圆角裁剪图片与 + 按钮 */
+    background: #F0F3F7;             /* 图片加载失败时的占位底色 */
+}
+
+.product-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;             /* 完整显示整张图，不裁切；比例不符时浅底留白 */
+    display: block;
+    transition: transform 0.35s var(--ease);
+}
+
+/* 悬停时图片轻微放大（增强"活的"感觉） */
+.product-card:hover .product-media img {
+    transform: scale(1.06);
+}
+
+/* 图片右上角的小叉号按钮：透明背景 + 淡色叉号，常态显示但不抢眼
+   （接"不感兴趣/关闭"功能时，把这个 <span> 换成 <button> 即可） */
+.product-plus {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: var(--ps-plus-size);
+    height: var(--ps-plus-size);
+    border-radius: 50%;              /* 正圆（鼠标滑过时显出圆形底） */
+    background: transparent;         /* ★ 默认透明背景 */
+    color: var(--ps-plus-color);     /* ★ 默认淡色叉号 */
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    /* 过渡：背景/颜色/大小一起变，滑过时有个平滑的"醒过来"过程 */
+    transition: background 0.2s var(--ease),
+                color 0.2s var(--ease),
+                transform 0.2s var(--ease),
+                box-shadow 0.2s var(--ease);
+}
+
+/* ★ 鼠标滑到小叉号上：白底 + 主色 + 放大 + 投影，变得醒目 */
+.product-plus:hover {
+    background: var(--ps-plus-hover-bg);
+    color: var(--ps-plus-hover-clr);
+    transform: scale(var(--ps-plus-scale));
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+/* ② 商品标题：最多两行，超出省略号 */
+.product-name {
+    font-size: var(--ps-name-size);
+    font-weight: var(--ps-name-weight);   /* 中等字重，不抢价格的戏 */
+    color: var(--ps-name-color);
+    margin-top: var(--ps-name-mt);
+    line-height: var(--ps-name-line);
+    /* ★ 左右移动：正值向右、负值向左。
+       用 transform 而不是 margin —— 纯视觉位移，不会挤动下面的标签和价格 */
+    transform: translateX(var(--ps-name-offset));
+    /* 两行截断（需 -webkit-line-clamp，现代浏览器均支持） */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    /* 固定占两行高度：标题长短不一时，各行卡片的价格依然对齐 */
+    min-height: calc(2 * var(--ps-name-line) * 1em);
+}
+
+/* ③ 服务标签行：包邮 / 官方直降 15% / 旗舰店 ...
+   参考效果是纯文字标签（无底色）：服务类用灰色，促销类用主色 */
+.product-tags {
+    display: flex;
+    flex-wrap: wrap;                 /* 标签多时自动换行 */
+    gap: var(--ps-tag-gap);
+    margin-top: var(--ps-tag-mt);
+    min-height: 16px;                /* 无标签也占位，保持各行卡片价格对齐 */
+    /* ★ 整行标签左右移动：正值向右、负值向左 */
+    transform: translateX(var(--ps-tag-offset));
+}
+
+.product-tag {
+    font-size: var(--ps-tag-size);
+    line-height: 1.4;
+    color: var(--ps-tag-color);      /* 服务类（包邮/旗舰店/京东超市）颜色 */
+    white-space: nowrap;
+}
+
+/* 促销类标签（含"降/折"字样，由 PHP 自动加 is-promo） */
+.product-tag.is-promo {
+    color: var(--ps-tag-promo-clr);
+}
+
+/* ④ 价格行：左侧现价，右侧销量，两端对齐 */
+.product-price {
+    display: flex;
+    align-items: baseline;           /* 大小字号混排也以基线对齐，不歪 */
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: var(--ps-price-mt);
+    /* ★ 整行价格（含右侧销量）左右移动：正值向右、负值向左 */
+    transform: translateX(var(--ps-price-offset));
+}
+
+/* 价格主体：¥ 符号小、整数大、小数小一级（如 ¥168.00） */
+.price-main {
+    display: inline-flex;
+    align-items: baseline;
+    color: var(--ps-price-color);
+    font-weight: var(--ps-price-weight);
+    font-family: var(--ps-price-font);    /* 数字字体，想让价格用别的字体改这里 */
+}
+
+.price-symbol {
+    font-size: calc(var(--ps-price-size) * var(--ps-symbol-ratio));
+    margin-right: 1px;
+}
+
+.price-now {
+    font-size: var(--ps-price-size);
+}
+
+/* 小数部分（.00 / .50）：比整数小一号，是电商价格的常见做法 */
+.price-decimal {
+    font-size: calc(var(--ps-price-size) * var(--ps-decimal-ratio));
+}
+
+/* 右侧销量 */
+.price-sales {
+    font-size: var(--ps-sales-size);
+    color: var(--ps-sales-color);
+    white-space: nowrap;
+    flex-shrink: 0;
+    /* ★ 单独左右移动销量：正值向右、负值向左
+       注意：这里移动的是"销量文字本身"，价格还在原位；
+             如果想连价格一起动，请改用 --ps-price-offset */
+    transform: translateX(var(--ps-sales-offset));
+}
+
+
+/* ==========================================================================
+   19. 产品区「跟随红框」
+   --------------------------------------------------------------------------
+   这是一个全局唯一的空 div（写在 </body> 前，HTML 里没有任何文字）：
+     - 默认透明不可见
+     - JS 会在鼠标进入某张产品卡时，把它用 transform 移动到该卡片的位置并淡入
+     - 鼠标离开整个产品区时淡出
+   只需要一个红框，所以全站只有一个实例；多处使用产品卡时也是同一个红框跳转
+   ========================================================================== */
+.product-hover-ring {
+    position: fixed;                 /* 相对视口定位，移动时不影响文档流 */
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    border: var(--ps-ring-w) solid var(--ps-accent);
+    border-radius: var(--ps-ring-radius);
+    pointer-events: none;            /* 不接收鼠标事件，否则会挡住卡片 */
+    opacity: 0;                      /* 默认隐藏 */
+    z-index: 90;
+    /* 用 transform 做位移（位移 + 淡入淡出），GPU 加速不触发重排 */
+    transition: transform 0.28s var(--ease),
+                opacity 0.2s var(--ease),
+                width 0.28s var(--ease),
+                height 0.28s var(--ease);
+    box-shadow: 0 6px 18px -6px rgba(255, 80, 0, 0.25);  /* 主色淡投影，更精致 */
+}
+
+/* 红框显示中的状态（JS 加类名） */
+.product-hover-ring.is-active {
+    opacity: 1;
+}
+
+
+/* ==========================================================================
+   20. 产品展示区响应式（配合第 14 节的全局断点）
+   --------------------------------------------------------------------------
+   目标：尽可能保持"一行六个"，图片尽量接近 250×250，且绝不出横向滚动条。
+   分档思路（断点按每列最小宽度反推）：
+     ≥1641px  6 列，图片硬保底 250px（空间多就更大，如 1920 屏 271px）
+     1351-1640 6 列，图片弹性（约 200~255px，略小但不降列数）
+     1150-1350 5 列，基准 200px
+      780-1150 4 列，基准 160px
+       <780px  2 列，取消最小宽度，两列均分屏幕
+   ★ 改 --ps-img-w / --ps-cols 后，按同样方法核对断点，否则会横向溢出
+   ========================================================================== */
+
+/* 1640px 及以下：容器收回全宽；网格列宽改为完全弹性（图片可略小于 250 也不溢出） */
+@media (max-width: 1640px) {
+    :root {
+        --ps-container-w: 100%;
+    }
+    .product-grid {
+        grid-template-columns: repeat(var(--ps-cols), minmax(0, 1fr));
+    }
+}
+
+/* 1350px 及以下：减为一排 5 个，图片基准降为 200px */
+@media (max-width: 1350px) {
+    :root {
+        --ps-cols: 5;
+        --ps-img-w: 200px;
+    }
+}
+
+/* 1140px 及以下：一排 4 个，图片基准降为 160px */
+@media (max-width: 1140px) {
+    :root {
+        --ps-cols: 4;
+        --ps-img-w: 160px;
+    }
+}
+
+/* 780px 及以下（手机/窄平板）：一排 2 个 */
+@media (max-width: 780px) {
+    :root {
+        --ps-cols: 2;
+        --ps-gap: 12px;
+        --ps-img-w: 0px;             /* 手机上取消最小宽度限制，两列均分屏幕 */
+        --ps-name-size: 13px;
+        --ps-price-size: 17px;
+        --ps-plus-size: 20px;
+        --ps-title-size: 22px;
+    }
+    /* 手机上触屏没有 hover，给个按下态作为点击反馈 */
+    .product-card:active {
+        transform: scale(0.98);
+    }
+}
+
+
+/* ==========================================================================
+   21. 分页区（首页 / 分类页共用）
+   --------------------------------------------------------------------------
+   两种模式，由 global.php 的 XM_PAGE_MODE 决定输出哪一种：
+     ① 经典翻页  → 输出 .pager-wrap > #page（页码由根目录 page.class.php 生成，
+                    样式用 css/fenye.css，这里只负责让它居中）
+     ② 下滑加载  → 输出 .product-loadmore（一条提示条，
+                    JS 见 js/index.js 模块 5，滚到底自动加载下一页）
+   另外 .product-empty 是"查不到商品"时的占位提示。
+   ========================================================================== */
+
+/* ① 经典翻页：容器居中（fenye.css 里默认是左对齐，这里覆盖一下） */
+.pager-wrap {
+    display: flex;
+    justify-content: center;
+    padding: 26px 0 6px;
+}
+
+.pager-wrap #page {
+    justify-content: center;
+    flex-wrap: wrap;                 /* 页码多时换行，不会撑破容器 */
+}
+
+/* ② 下滑加载提示条 */
+.product-loadmore {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 0 10px;
+    color: var(--xm-text-muted);     /* 弱化灰字，不抢商品卡的戏 */
+    font-size: 14px;
+}
+
+.product-loadmore .loadmore-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* 加载中：文字前面加一个转圈的小圆点（JS 会加上 .is-loading） */
+.product-loadmore.is-loading .loadmore-text::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--xm-border);
+    border-top-color: var(--xm-primary);
+    border-radius: 50%;
+    animation: xm-spin 0.8s linear infinite;
+}
+
+.product-loadmore.is-loading .loadmore-text {
+    color: var(--xm-primary);
+}
+
+/* 已经到底：颜色更淡 */
+.product-loadmore .loadmore-text.is-end {
+    color: var(--xm-border);
+}
+
+@keyframes xm-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ③ 没有商品时的占位提示 */
+.product-empty {
+    padding: 60px 0;
+    text-align: center;
+    color: var(--xm-text-muted);
+    font-size: 15px;
+}
+
+/* ==========================================================================
+   22. 头部用户入口（登录/注册 或 头像+网名）—— 所有页面共用
+   ========================================================================== */
+.nav .nav-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    color: var(--xm-text, #1E2A3A);
+    font-size: 14px;
+    font-weight: 600;
+    padding: 4px 2px;
+}
+.nav .nav-user img {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1px solid var(--xm-border, #E2E8F0);
+    background: #fff;
+}
+.nav .nav-user:hover { color: var(--xm-primary, #FF5000); }
+.nav .nav-user--login,
+.nav .nav-user--reg {
+    color: var(--xm-primary, #FF5000);
+    font-weight: 700;
+}
+.nav .nav-user--reg {
+    color: #FFFFFF;
+    background: var(--xm-primary, #FF5000);
+    border-radius: 999px;
+    padding: 6px 16px;
+}
+.nav .nav-user--reg:hover { background: var(--xm-primary-dark, #E04600); color: #FFFFFF; }
+
+/* ==========================================================================
+   23. 全站页脚 .xm-footer —— 所有页面共用（inc/tpl_footer.php）
+   ========================================================================== */
+.xm-footer {
+    margin-top: 60px;
+    background: #1E2A3A;
+    color: rgba(255, 255, 255, 0.82);
+}
+.xm-footer-inner {
+    max-width: var(--container-w, 1440px);
+    margin: 0 auto;
+    padding: 0 var(--container-pad, 24px);
+}
+.xm-footer-cols {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 34px;
+    padding: 44px 0 36px;
+}
+.xm-footer-brand h3 {
+    font-size: 24px;
+    font-weight: 900;
+    margin: 0 0 12px;
+    background: linear-gradient(135deg, #FF6A26, #FFB088);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+.xm-footer-brand p {
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.6);
+    margin: 0;
+}
+/* 公司全称（后台「基础设置 → 主体全称」，没填不输出这个节点） */
+.xm-footer-brand .xm-footer-company {
+    margin-top: 10px;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.42);
+}
+/* 联系方式清单（后台「② 联系方式」，只在有内容时渲染） */
+.xm-footer-contact {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+}
+.xm-footer-contact li {
+    display: flex;
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.9;
+    color: rgba(255, 255, 255, 0.62);
+}
+.xm-footer-contact li span {
+    flex: 0 0 34px;
+    color: rgba(255, 255, 255, 0.35);
+}
+.xm-footer-col h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 14px;
+}
+.xm-footer-col ul { list-style: none; margin: 0; padding: 0; }
+.xm-footer-col li { padding: 4px 0; }
+.xm-footer-col a {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: none;
+    transition: color 0.2s var(--ease);
+}
+.xm-footer-col a:hover { color: #FF8A50; }
+.xm-footer-bar {
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+    padding: 16px 0;
+}
+.xm-footer-bar .xm-footer-inner {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.45);
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.xm-footer-bar .xm-footer-links { display: inline-flex; gap: 18px; }
+.xm-footer-bar a { color: rgba(255, 255, 255, 0.55); text-decoration: none; }
+.xm-footer-bar a:hover { color: #FF8A50; }
+@media (max-width: 900px) {
+    .xm-footer-cols { grid-template-columns: 1fr 1fr; }
+}

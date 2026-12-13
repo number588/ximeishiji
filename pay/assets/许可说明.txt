@@ -1,0 +1,4 @@
+qrcode.min.js —— 前端二维码生成库
+来源：https://github.com/davidshimjs/qrcodejs
+协议：MIT（免费商用，无限制）
+用途：微信官方 Native 支付把 code_url 画成二维码（收银台页面）

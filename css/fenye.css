@@ -1,0 +1,85 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* 美化版分页样式 */
+p{margin:0}
+#page{
+    height:44px;
+    padding:20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+}
+#page a{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    text-decoration: none;
+    color: #4b5563;
+    font-size: 14px;
+    transition: all 0.25s ease;
+}
+#page a:hover{
+    color: #077ee3;
+    border-color: #077ee3;
+    background-color: #f0f7ff;
+    transform: translateY(-1px);
+}
+#page a.cur{
+    border: none;
+    background: #077ee3;
+    color: #fff;
+    font-weight: 500;
+    box-shadow: 0 2px 6px rgba(7, 126, 227, 0.25);
+}
+#page p{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 12px;
+    font-size: 14px;
+    color: #9ca3af;
+    border: 1px solid #e5e7eb;
+    background: #f9fafb;
+    border-radius: 8px;
+}
+#page p.pageRemark{
+    border: none;
+    background: none;
+    color: #6b7280;
+    font-size: 14px;
+}
+#page p.pageRemark b{
+    color: #077ee3;
+    font-weight: 500;
+}
+#page p.pageEllipsis{
+    border: none;
+    background: none;
+    color: #9ca3af;
+    font-size: 14px;
+}
+.dates li {
+    font-size: 14px;
+    margin: 20px 0;
+}
+.dates li span{
+    float: right;
+}
+
+a:link,a:visited{
+    text-decoration: none;
+}
+/* 分页样式结束 */

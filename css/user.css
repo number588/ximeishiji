@@ -1,0 +1,185 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/user.css —— 登录 / 注册 / 账户 / 充值 / 收银台 页面样式
+   ========================================================================== */
+
+.user-wrap {
+    max-width: 460px;
+    margin: 60px auto 80px;
+    padding: 0 20px;
+}
+.user-wrap--wide { max-width: 860px; }
+
+.user-card {
+    background: #FFFFFF;
+    border: 1px solid var(--xm-border, #E2E8F0);
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(30, 42, 58, 0.07);
+    padding: 36px 34px;
+}
+
+.user-card h1 {
+    font-size: 24px;
+    color: var(--xm-text, #1E2A3A);
+    text-align: center;
+    margin: 0 0 6px;
+}
+.user-card .user-sub {
+    text-align: center;
+    font-size: 13px;
+    color: var(--xm-text-muted, #8A99A8);
+    margin: 0 0 24px;
+}
+
+.user-field { margin-bottom: 16px; }
+.user-field label {
+    display: block;
+    font-size: 13px;
+    color: var(--xm-text-sub, #4A5A6A);
+    margin-bottom: 6px;
+}
+.user-field input {
+    width: 100%;
+    box-sizing: border-box;
+    height: 44px;
+    border: 1.5px solid var(--xm-border, #E2E8F0);
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 15px;
+    color: var(--xm-text, #1E2A3A);
+    outline: none;
+    transition: border-color 0.2s var(--ease);
+}
+.user-field input:focus { border-color: var(--xm-primary, #FF5000); }
+
+/* 注册页：两次密码一致性实时提示 */
+.user-field .user-pwd-hint {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 6px;
+}
+.user-field .user-pwd-hint.is-error { color: #C8301F; }
+.user-field .user-pwd-hint.is-ok { color: #2E7D0F; }
+
+.user-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 13px 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #FFFFFF;
+    background: linear-gradient(90deg, #FF6A26, #FF5000);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: filter 0.2s var(--ease);
+}
+.user-btn:hover { filter: brightness(1.05); }
+.user-btn:disabled { opacity: 0.55; cursor: not-allowed; filter: none; }
+
+.user-err {
+    background: #FFF1F0;
+    border: 1px solid #FFCCC7;
+    color: #C8301F;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+}
+.user-ok {
+    background: #F0FFF4;
+    border: 1px solid #B7EB8F;
+    color: #2E7D0F;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 9px 14px;
+    margin-bottom: 14px;
+}
+
+.user-foot {
+    text-align: center;
+    font-size: 13px;
+    color: var(--xm-text-muted, #8A99A8);
+    margin-top: 20px;
+}
+.user-foot a { color: var(--xm-primary, #FF5000); text-decoration: none; }
+
+/* 账户页 */
+.user-coinsbox {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    background: linear-gradient(118deg, #FF7A2E, #E63F00);
+    border-radius: 14px;
+    padding: 26px 30px;
+    color: #FFFFFF;
+    margin-bottom: 22px;
+}
+.user-coinsbox strong { font-size: 40px; font-weight: 800; line-height: 1; }
+.user-coinsbox span { font-size: 15px; opacity: 0.9; }
+.user-coinsbox .user-recharge {
+    margin-left: auto;
+    background: #FFFFFF;
+    color: #FF5000;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 9px 22px;
+}
+.user-coinsbox .user-recharge:hover { background: #FFF1EB; }
+
+.user-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+    border: 1px solid var(--xm-border, #E2E8F0);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 14px;
+}
+.user-table th, .user-table td {
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 1px solid #F0F3F7;
+    color: var(--xm-text, #1E2A3A);
+}
+.user-table th { background: #FAFBFD; color: var(--xm-text-muted, #8A99A8); font-weight: 500; }
+.user-table tr:last-child td { border-bottom: none; }
+
+.user-recharge-list { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; }
+.user-recharge-item {
+    border: 1.5px solid var(--xm-border, #E2E8F0);
+    border-radius: 12px;
+    padding: 14px 22px;
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+.user-recharge-item:hover { border-color: #FFB088; }
+.user-recharge-item.is-active { border-color: var(--xm-primary, #FF5000); background: #FFF6F1; }
+.user-recharge-item strong { display: block; font-size: 18px; color: var(--xm-primary, #FF5000); }
+.user-recharge-item span { font-size: 12px; color: var(--xm-text-muted, #8A99A8); }
+
+.user-tip {
+    font-size: 12px;
+    color: var(--xm-text-muted, #8A99A8);
+    background: #FAFBFD;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 14px;
+    line-height: 1.8;
+}
+
+/* 收银台 */
+.pay-card { text-align: center; }
+.pay-amount { font-size: 14px; color: var(--xm-text-muted, #8A99A8); margin: 8px 0 2px; }
+.pay-amount strong { font-size: 42px; color: var(--xm-primary, #FF5000); display: block; margin-top: 6px; }
+.pay-no { font-size: 12px; color: var(--xm-text-muted, #8A99A8); margin-bottom: 20px; word-break: break-all; }

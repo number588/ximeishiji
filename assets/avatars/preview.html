@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>西美市集 · 头像预览（50 个）</title>
+<style>
+    body { margin: 0; padding: 28px; background: #fff; font-family: system-ui, "Microsoft YaHei", sans-serif; color: #1E2A3A; }
+    h2 { font-size: 16px; margin: 22px 0 12px; color: #FF5000; }
+    .grid { display: grid; grid-template-columns: repeat(13, 1fr); gap: 12px; }
+    .item { text-align: center; }
+    .item img { width: 100%; border-radius: 50%; box-shadow: 0 3px 10px rgba(30,42,58,.10); background: #fff; }
+    .item span { display: block; font-size: 11px; color: #8A99A8; margin-top: 4px; }
+</style>
+</head>
+<body>
+<h2>男性头像（m01 – m25）</h2>
+<div class="grid" id="m"></div>
+<h2>女性头像（f01 – f25）</h2>
+<div class="grid" id="f"></div>
+<script>
+    function fill(id, prefix) {
+        var box = document.getElementById(id), html = '';
+        for (var i = 1; i <= 25; i++) {
+            var n = (i < 10 ? '0' : '') + i, file = prefix + n + '.svg';
+            html += '<div class="item"><img src="' + file + '" alt=""><span>' + file + '</span></div>';
+        }
+        box.innerHTML = html;
+    }
+    fill('m', 'm'); fill('f', 'f');
+</script>
+</body>
+</html>

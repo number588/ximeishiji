@@ -1,0 +1,1010 @@
+/* ============================================================================
+   admin/assets/css/admin.css —— 管理后台专用样式
+   ----------------------------------------------------------------------------
+   设计原则：
+     1. 与前台同一套视觉语言：主色 #FF5000（橙红）、卡片白底 + 细边框 + 大圆角、
+        字体与前台一致，让「后台」和「网站」看起来是同一个产品。
+     2. 后台不复用前台 css/index.css，避免前台改样式把后台搞乱；
+        需要调整后台外观时只改本文件。
+     3. 命名统一加 adm- 前缀，避免与任何第三方样式冲突。
+   目录：
+     01. 变量与基础        02. 布局骨架        03. 侧边栏
+     04. 顶栏              05. 页面标题区      06. 卡片 / 网格
+     07. 表单控件          08. 按钮            09. 表格
+     10. 徽标 / 提示条     11. 分页            12. 统计卡（仪表盘）
+     13. 重复行编辑器      14. 登录页          15. 响应式
+   ============================================================================ */
+
+/* ==========================================================================
+   01. 变量与基础
+   ========================================================================== */
+:root {
+    --a-primary: #FF5000;
+    --a-primary-dark: #E04600;
+    --a-primary-soft: #FFF1EB;
+    --a-text: #1E2A3A;
+    --a-text-sub: #55657A;
+    --a-text-muted: #8A99A8;
+    --a-border: #E4EAF0;
+    --a-bg: #F4F6F9;
+    --a-card: #FFFFFF;
+    --a-side: #16202C;
+    --a-side-2: #1E2A38;
+    --a-ok: #1FA867;
+    --a-warn: #E8A33D;
+    --a-err: #D9363E;
+    --a-radius: 12px;
+    --a-radius-sm: 8px;
+    --a-shadow: 0 2px 10px rgba(30, 42, 58, 0.06);
+    --a-shadow-lg: 0 10px 30px rgba(30, 42, 58, 0.12);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--a-bg);
+    color: var(--a-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--a-primary); text-decoration: none; }
+a:hover { color: var(--a-primary-dark); }
+
+h1, h2, h3, h4 { margin: 0; color: var(--a-text); font-weight: 700; }
+p { margin: 0; }
+img { max-width: 100%; }
+
+/* ==========================================================================
+   02. 布局骨架
+   ========================================================================== */
+.adm-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.adm-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    margin-left: 232px;              /* 让出侧边栏宽度 */
+}
+
+.adm-content {
+    flex: 1;
+    padding: 22px 26px 40px;
+    max-width: 1440px;
+    width: 100%;
+}
+
+.adm-foot {
+    padding: 14px 26px 22px;
+    color: var(--a-text-muted);
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   03. 侧边栏
+   ========================================================================== */
+.adm-side {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 232px;
+    background: var(--a-side);
+    color: #C9D3DE;
+    display: flex;
+    flex-direction: column;
+    z-index: 60;
+}
+
+.adm-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 18px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.adm-brand-logo {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--a-primary);
+    color: #fff;
+    font-weight: 800;
+    font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.adm-brand-txt strong { display: block; color: #fff; font-size: 15px; letter-spacing: 1px; }
+.adm-brand-txt small  { color: #7C8B9C; font-size: 11px; }
+
+.adm-nav {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 10px 20px;
+}
+.adm-nav::-webkit-scrollbar { width: 6px; }
+.adm-nav::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 3px; }
+
+.adm-nav-group { margin-bottom: 14px; }
+.adm-nav-title {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: #6E7E90;
+    padding: 6px 10px;
+    margin: 0;
+}
+.adm-nav-list { list-style: none; margin: 0; padding: 0; }
+.adm-nav-link {
+    display: flex; align-items: center; gap: 9px;
+    padding: 9px 12px;
+    border-radius: var(--a-radius-sm);
+    color: #C9D3DE;
+    font-size: 13.5px;
+    transition: background 0.15s, color 0.15s;
+}
+.adm-nav-link:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
+.adm-nav-link.is-active {
+    background: linear-gradient(90deg, rgba(255, 80, 0, 0.95), rgba(255, 80, 0, 0.72));
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(255, 80, 0, 0.28);
+}
+.adm-nav-ico { width: 18px; text-align: center; font-size: 14px; }
+
+.adm-side-foot {
+    padding: 12px 14px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    display: flex;
+    gap: 8px;
+}
+.adm-side-foot a {
+    flex: 1;
+    text-align: center;
+    font-size: 12.5px;
+    padding: 8px 0;
+    border-radius: var(--a-radius-sm);
+    background: rgba(255, 255, 255, 0.06);
+    color: #C9D3DE;
+}
+.adm-side-foot a:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
+.adm-side-foot .adm-logout:hover { background: rgba(217, 54, 62, 0.85); }
+
+/* ==========================================================================
+   04. 顶栏
+   ========================================================================== */
+.adm-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 58px;
+    padding: 0 26px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--a-border);
+}
+.adm-crumb { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--a-text-muted); }
+.adm-crumb a { color: var(--a-text-muted); }
+.adm-crumb a:hover { color: var(--a-primary); }
+.adm-crumb em { font-style: normal; color: var(--a-text); font-weight: 600; }
+
+.adm-topbar-right { margin-left: auto; display: flex; align-items: center; gap: 12px; }
+.adm-user { display: flex; align-items: center; gap: 9px; }
+.adm-user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--a-primary-soft);
+    color: var(--a-primary);
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    text-transform: uppercase;
+}
+.adm-user-name { font-size: 13px; color: var(--a-text); line-height: 1.2; }
+.adm-user-name small { display: block; color: var(--a-text-muted); font-size: 11px; }
+
+.adm-menu-btn {
+    display: none;
+    border: 1px solid var(--a-border);
+    background: #fff;
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* ==========================================================================
+   05. 页面标题区
+   ========================================================================== */
+.adm-page-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+.adm-page-head h1 { font-size: 21px; letter-spacing: 0.5px; }
+.adm-page-desc { margin-top: 5px; color: var(--a-text-muted); font-size: 13px; }
+.adm-page-actions { margin-left: auto; display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* ==========================================================================
+   06. 卡片 / 网格
+   ========================================================================== */
+.adm-card {
+    background: var(--a-card);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius);
+    box-shadow: var(--a-shadow);
+    margin-bottom: 18px;
+    overflow: hidden;
+}
+.adm-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--a-border);
+    background: #FCFDFE;
+}
+.adm-card-head h2 { font-size: 15px; }
+.adm-card-head .adm-tip { color: var(--a-text-muted); font-size: 12px; }
+.adm-card-head .adm-card-tools { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.adm-card-body { padding: 18px; }
+.adm-card-body--flush { padding: 0; }
+
+.adm-grid { display: grid; gap: 16px; }
+.adm-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.adm-grid--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ==========================================================================
+   07. 表单控件
+   ========================================================================== */
+.adm-field { margin-bottom: 16px; }
+.adm-field:last-child { margin-bottom: 0; }
+.adm-field > label,
+.adm-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--a-text);
+    margin-bottom: 6px;
+}
+.adm-label small,
+.adm-field .adm-hint { color: var(--a-text-muted); font-weight: 400; font-size: 12px; }
+.adm-hint { display: block; margin-top: 5px; color: var(--a-text-muted); font-size: 12px; line-height: 1.5; }
+
+.adm-input,
+.adm-select,
+.adm-textarea {
+    width: 100%;
+    border: 1.5px solid var(--a-border);
+    border-radius: var(--a-radius-sm);
+    background: #fff;
+    color: var(--a-text);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus {
+    outline: none;
+    border-color: var(--a-primary);
+    box-shadow: 0 0 0 3px rgba(255, 80, 0, 0.12);
+}
+.adm-textarea { min-height: 96px; resize: vertical; line-height: 1.7; }
+.adm-textarea--lg { min-height: 260px; font-family: Consolas, Menlo, "Courier New", monospace; font-size: 12.5px; }
+.adm-select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, #8A99A8 50%), linear-gradient(135deg, #8A99A8 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+
+.adm-input--sm { padding: 6px 10px; font-size: 13px; }
+.adm-inline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.adm-inline > .adm-input { flex: 1; min-width: 120px; }
+
+/* 开关（checkbox 做成滑块） */
+.adm-switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.adm-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.adm-switch-track {
+    width: 44px; height: 24px;
+    border-radius: 999px;
+    background: #CBD5E0;
+    position: relative;
+    transition: background 0.18s;
+    flex-shrink: 0;
+}
+.adm-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: transform 0.18s;
+}
+.adm-switch input:checked + .adm-switch-track { background: var(--a-ok); }
+.adm-switch input:checked + .adm-switch-track::after { transform: translateX(20px); }
+.adm-switch-text { font-size: 13px; color: var(--a-text-sub); }
+
+/* Banner 专用开关：靠卡片头部右侧空白区，醒目配色（解决白底白开关看不清） */
+.adm-switch--banner { margin-left: auto; }
+.adm-switch--banner .adm-switch-track { background: #94A3B8; box-shadow: 0 0 0 2px #E2E8F0; }
+.adm-switch--banner .adm-switch-track::after { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.adm-switch--banner input:checked + .adm-switch-track { background: #FF5000; box-shadow: 0 0 0 2px #FFD9C7; }
+.adm-switch--banner .adm-switch-text { color: #1E2A3A; font-weight: 600; }
+
+/* ==========================================================================
+   管理员板块权限勾选（2026-12-09）
+   ========================================================================== */
+.adm-perms-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px; max-height: 260px; overflow-y: auto; padding: 8px;
+    border: 1px solid var(--a-border, #E4EAF0); border-radius: 8px; background: #FAFCFE;
+}
+.adm-perm-item {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px;
+    padding: 5px 7px; border-radius: 6px; cursor: pointer;
+}
+.adm-perm-item:hover { background: #EEF4FA; }
+.adm-perm-item input { width: 15px; height: 15px; accent-color: #FF5000; flex: none; }
+.adm-perm-details { position: relative; display: inline-block; }
+.adm-perm-details summary { cursor: pointer; list-style: none; }
+.adm-perm-details summary::-webkit-details-marker { display: none; }
+.adm-perm-form {
+    position: absolute; right: 0; top: 24px; z-index: 50; width: 440px;
+    background: #fff; border: 1px solid #E4EAF0; border-radius: 10px; padding: 14px;
+    box-shadow: 0 10px 34px rgba(0,0,0,.16); text-align: left;
+}
+@media (max-width: 640px) { .adm-perm-form { width: 300px; right: -60px; } }
+
+/* ==========================================================================
+   订单管理表（固定布局：整表始终完整显示，不产生横向滚动条）
+   —— 选择器带 .adm-table 前缀以提高特异性，必须放在通用 .adm-table 规则之后
+   ========================================================================== */
+.adm-table-wrap.adm-table-wrap--orders { overflow: hidden; }
+table.adm-table.adm-table--orders { table-layout: fixed; width: 100%; font-size: 12.5px; }
+table.adm-table.adm-table--orders th,
+table.adm-table.adm-table--orders td {
+    padding: 9px 7px; vertical-align: middle;
+    white-space: normal; overflow-wrap: anywhere; word-break: break-word;
+}
+table.adm-table.adm-table--orders th { white-space: normal; font-weight: 600; color: #5A6B7A; background: #F8FAFC; }
+/* 列宽：缩略图/金额/状态/时间/操作固定，其余按比例，合计约 100% */
+.adm-table--orders th:nth-child(1) { width: 56px; }   /* 商品图 */
+.adm-table--orders th:nth-child(2) { width: 15%; }    /* 订单号 */
+.adm-table--orders th:nth-child(3) { width: 8%; }     /* 下单用户 */
+.adm-table--orders th:nth-child(4) { width: 12%; }    /* 商品 */
+.adm-table--orders th:nth-child(5) { width: 17%; }    /* 收货地址 */
+.adm-table--orders th:nth-child(6) { width: 8%; }     /* 金额 */
+.adm-table--orders th:nth-child(7) { width: 9%; }     /* 支付 */
+.adm-table--orders th:nth-child(8) { width: 8%; }     /* 状态 */
+.adm-table--orders th:nth-child(9) { width: 13%; }    /* 下单时间 */
+.adm-table--orders th:nth-child(10) { width: 10%; }   /* 操作 */
+.adm-table--orders .ord-thumb { padding: 8px 4px; width: auto; }
+.adm-table--orders .ord-thumb img {
+    width: 40px; height: 40px; border-radius: 8px; object-fit: cover;
+    border: 1px solid var(--a-border); background: #FFF6F1; display: block;
+}
+.adm-table--orders .ord-no span {
+    font-family: Consolas, Monaco, monospace; font-size: 11px;
+    color: #4A5A6A; white-space: normal; word-break: break-all;
+}
+.adm-table--orders .ord-addr { max-width: none; white-space: normal; line-height: 1.4; }
+.adm-table--orders .ord-addr span {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-all;
+}
+.adm-table--orders .ord-time { white-space: normal; font-size: 11px; color: #8A97A6; word-break: break-all; }
+.adm-table--orders .ord-actions { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.adm-table--orders .ord-ship-form { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.adm-table--orders .ord-ship-form .adm-input { width: 100%; min-width: 0; }
+table.adm-table.adm-table--orders td.adm-td-wrap { min-width: 0; white-space: normal; }
+@media (max-width: 1100px) {
+    /* 窄屏进一步压缩地址与用户列，仍保持整表可见 */
+    .adm-table--orders th:nth-child(3) { width: 7%; }
+    .adm-table--orders th:nth-child(5) { width: 13%; }
+}
+
+/* 邮件通知页开关（移到右侧空白 + 醒目配色，2026-12-09） */
+.adm-switch--mail .adm-switch-track { background: #94A3B8; box-shadow: 0 0 0 2px #E2E8F0; }
+.adm-switch--mail .adm-switch-track::after { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+.adm-switch--mail input:checked + .adm-switch-track { background: #FF5000; box-shadow: 0 0 0 2px #FFD9C7; }
+.adm-switch--mail .adm-switch-text { color: #1E2A3A; font-weight: 600; }
+
+/* 单选胶囊组 */
+.adm-radios { display: flex; gap: 8px; flex-wrap: wrap; }
+.adm-radios label {
+    border: 1.5px solid var(--a-border);
+    border-radius: 999px;
+    padding: 7px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--a-text-sub);
+    background: #fff;
+    transition: all 0.15s;
+}
+.adm-radios input { position: absolute; opacity: 0; }
+.adm-radios label:has(input:checked) {
+    border-color: var(--a-primary);
+    background: var(--a-primary-soft);
+    color: var(--a-primary);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   08. 按钮
+   ========================================================================== */
+.adm-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 18px;
+    border-radius: var(--a-radius-sm);
+    border: 1.5px solid transparent;
+    background: var(--a-primary);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+    white-space: nowrap;
+}
+.adm-btn:hover { background: var(--a-primary-dark); color: #fff; }
+.adm-btn:active { transform: translateY(1px); }
+.adm-btn--ghost { background: #fff; border-color: var(--a-border); color: var(--a-text-sub); }
+.adm-btn--ghost:hover { background: #F7F9FC; color: var(--a-text); border-color: #CBD5E0; }
+.adm-btn--danger { background: var(--a-err); }
+.adm-btn--danger:hover { background: #B92A32; }
+.adm-btn--sm { height: 30px; padding: 0 12px; font-size: 12.5px; }
+.adm-btn--block { width: 100%; }
+.adm-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+
+/* 表格里的小文字按钮 */
+.adm-link-btn {
+    border: none;
+    background: none;
+    color: var(--a-primary);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    padding: 0;
+}
+.adm-link-btn:hover { text-decoration: underline; }
+.adm-link-btn--danger { color: var(--a-err); }
+
+/* ==========================================================================
+   09. 表格
+   ========================================================================== */
+.adm-table-wrap { overflow-x: auto; }
+.adm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+.adm-table th,
+.adm-table td {
+    padding: 11px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--a-border);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.adm-table th {
+    background: #F8FAFC;
+    color: var(--a-text-sub);
+    font-weight: 600;
+    font-size: 12.5px;
+}
+.adm-table tbody tr:hover { background: #FFFBF8; }
+.adm-table td.adm-td-wrap { white-space: normal; min-width: 220px; }
+
+/* 无边框表格：用于「键 → 值」型信息展示（邮件配置、运行状态等） */
+.adm-table--plain th,
+.adm-table--plain td {
+    border-bottom: 1px dashed #EDF2F7;
+    white-space: normal;
+}
+.adm-table--plain tr:last-child th,
+.adm-table--plain tr:last-child td { border-bottom: none; }
+.adm-table--plain th {
+    background: none;
+    font-weight: 600;
+    color: #5A6B7B;
+    padding-left: 0;
+}
+.adm-table--plain td { padding-right: 0; }
+.adm-table--plain tbody tr:hover { background: none; }
+.adm-table--plain code {
+    background: #F3F6FA;
+    border-radius: 5px;
+    padding: 2px 6px;
+    font-size: 12.5px;
+    color: #2F6CC8;
+}
+.adm-table .adm-thumb {
+    width: 42px; height: 42px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid var(--a-border);
+    background: #F7F9FC;
+    display: block;
+}
+.adm-empty {
+    padding: 46px 20px;
+    text-align: center;
+    color: var(--a-text-muted);
+    font-size: 13.5px;
+}
+.adm-empty i { display: block; font-size: 30px; margin-bottom: 10px; font-style: normal; }
+
+/* ==========================================================================
+   10. 徽标 / 提示条
+   ========================================================================== */
+.adm-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    line-height: 1.7;
+    background: #EEF2F6;
+    color: var(--a-text-sub);
+    white-space: nowrap;
+}
+.adm-badge--ok    { background: #E6F6EE; color: #14804F; }
+.adm-badge--warn  { background: #FEF4E6; color: #A86A12; }
+.adm-badge--err   { background: #FDECEC; color: #B92A32; }
+.adm-badge--info  { background: #E9F1FD; color: #2258A8; }
+.adm-badge--brand { background: var(--a-primary-soft); color: var(--a-primary); }
+
+.adm-flash {
+    border-radius: var(--a-radius-sm);
+    padding: 11px 16px;
+    font-size: 13.5px;
+    margin-bottom: 16px;
+    border: 1px solid transparent;
+}
+.adm-flash--ok  { background: #E9F8F0; color: #14804F; border-color: #C6EBD8; }
+.adm-flash--err { background: #FDEEEE; color: #B92A32; border-color: #F6D2D2; }
+
+.adm-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #F2F7FE;
+    border: 1px solid #D8E6FA;
+    border-radius: var(--a-radius-sm);
+    padding: 11px 14px;
+    font-size: 12.5px;
+    line-height: 1.75;
+    color: #3A5573;
+    margin-bottom: 16px;
+}
+.adm-note--warn { background: #FFF8EC; border-color: #F7E3C3; color: #8A6119; }
+.adm-note--tip  { background: #FFF6F2; border-color: #FFDCCB; color: #9C4416; }
+.adm-note-ico { flex-shrink: 0; }
+.adm-note code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+/* ==========================================================================
+   11. 分页
+   ========================================================================== */
+.adm-pager {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 14px 18px;
+    border-top: 1px solid var(--a-border);
+    background: #FCFDFE;
+}
+.adm-pager a,
+.adm-pager span {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--a-border);
+    background: #fff;
+    color: var(--a-text-sub);
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.adm-pager a:hover { border-color: var(--a-primary); color: var(--a-primary); }
+.adm-pager .is-active { background: var(--a-primary); border-color: var(--a-primary); color: #fff; font-weight: 600; }
+.adm-pager .is-disabled { color: #C3CDD8; background: #F7F9FC; }
+.adm-pager .is-dots { border: none; background: none; }
+.adm-pager-total { margin-left: auto; color: var(--a-text-muted); font-size: 12px; border: none; background: none; }
+
+/* ==========================================================================
+   12. 统计卡（仪表盘）
+   ========================================================================== */
+.adm-stat {
+    background: var(--a-card);
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius);
+    padding: 18px;
+    box-shadow: var(--a-shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.adm-stat-ico {
+    width: 46px; height: 46px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    background: var(--a-primary-soft);
+    flex-shrink: 0;
+}
+.adm-stat-num { font-size: 22px; font-weight: 800; letter-spacing: 0.5px; line-height: 1.2; }
+.adm-stat-label { color: var(--a-text-muted); font-size: 12.5px; }
+.adm-stat a { font-size: 12px; }
+
+/* 仪表盘快捷入口 */
+.adm-quick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.adm-quick a {
+    border: 1px dashed var(--a-border);
+    border-radius: var(--a-radius-sm);
+    padding: 14px 12px;
+    text-align: center;
+    color: var(--a-text-sub);
+    font-size: 12.5px;
+    background: #FCFDFE;
+    transition: all 0.15s;
+}
+.adm-quick a:hover { border-color: var(--a-primary); color: var(--a-primary); background: var(--a-primary-soft); }
+.adm-quick a i { display: block; font-style: normal; font-size: 20px; margin-bottom: 6px; }
+
+/* ==========================================================================
+   13. 重复行编辑器（Banner 按钮 / 统计 / 轮播 / 广告 / 快捷入口）
+   ---------------------------------------------------------------------------
+   结构：
+     .adm-repeat             容器
+     .adm-repeat-rows        行列表
+     .adm-repeat-row         单行
+     .adm-repeat-add         底部「+ 添加一行」按钮
+     .adm-repeat-del         行内删除按钮
+   交互：admin.js 负责克隆模板行、删除、上移下移。
+   ========================================================================== */
+.adm-repeat { border: 1px dashed var(--a-border); border-radius: var(--a-radius-sm); padding: 12px; background: #FCFDFE; }
+.adm-repeat-row {
+    display: grid;
+    gap: 8px;
+    align-items: center;
+    background: #fff;
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-sm);
+    padding: 10px;
+    margin-bottom: 8px;
+}
+.adm-repeat-row:last-child { margin-bottom: 0; }
+.adm-repeat-row .adm-input { padding: 7px 10px; font-size: 13px; }
+.adm-repeat-row-actions { display: flex; gap: 4px; justify-content: flex-end; }
+.adm-repeat-row-actions button {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--a-border);
+    background: #fff;
+    color: var(--a-text-muted);
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+}
+.adm-repeat-row-actions button:hover { color: var(--a-primary); border-color: var(--a-primary); }
+.adm-repeat-row-actions .adm-repeat-del:hover { color: var(--a-err); border-color: var(--a-err); }
+.adm-repeat-add {
+    margin-top: 8px;
+    border: 1px dashed #C9D6E2;
+    background: #fff;
+    color: var(--a-text-sub);
+    border-radius: var(--a-radius-sm);
+    padding: 8px 14px;
+    font-size: 12.5px;
+    cursor: pointer;
+    width: 100%;
+    font-family: inherit;
+}
+.adm-repeat-add:hover { border-color: var(--a-primary); color: var(--a-primary); }
+
+/* Banner 预览提示卡 */
+.adm-preview {
+    border: 1px solid var(--a-border);
+    border-radius: var(--a-radius-sm);
+    overflow: hidden;
+    background: #fff;
+}
+.adm-preview-bar {
+    display: flex;
+    gap: 6px;
+    padding: 8px 12px;
+    background: #F8FAFC;
+    border-bottom: 1px solid var(--a-border);
+    font-size: 12px;
+    color: var(--a-text-muted);
+    align-items: center;
+}
+.adm-preview-dots { display: flex; gap: 4px; }
+.adm-preview-dots i { width: 8px; height: 8px; border-radius: 50%; background: #E1E8EF; display: block; }
+
+/* ==========================================================================
+   14. 登录页
+   ========================================================================== */
+.adm-login-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background:
+        radial-gradient(900px 420px at 10% -10%, rgba(255, 80, 0, 0.18), transparent 60%),
+        radial-gradient(800px 400px at 110% 110%, rgba(30, 42, 58, 0.16), transparent 60%),
+        #F4F6F9;
+}
+.adm-login-card {
+    width: 380px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 18px;
+    box-shadow: var(--a-shadow-lg);
+    padding: 32px 30px 26px;
+    border: 1px solid var(--a-border);
+}
+.adm-login-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+.adm-login-brand .adm-brand-logo { background: var(--a-primary); }
+.adm-login-brand strong { font-size: 16px; }
+.adm-login-brand small { display: block; color: var(--a-text-muted); font-size: 11.5px; }
+.adm-login-card h1 { font-size: 19px; margin-bottom: 4px; }
+.adm-login-card .adm-login-sub { color: var(--a-text-muted); font-size: 12.5px; margin-bottom: 20px; }
+.adm-login-card .adm-field { margin-bottom: 14px; }
+.adm-login-card .adm-btn { height: 42px; font-size: 14.5px; letter-spacing: 2px; }
+.adm-login-cap { display: flex; gap: 10px; align-items: center; }
+.adm-login-cap img { border-radius: 8px; border: 1px solid var(--a-border); cursor: pointer; height: 40px; }
+.adm-login-foot { margin-top: 18px; text-align: center; font-size: 12px; color: var(--a-text-muted); }
+.adm-login-err {
+    background: #FDEEEE;
+    border: 1px solid #F6D2D2;
+    color: #B92A32;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+    margin-bottom: 14px;
+}
+
+/* ==========================================================================
+   15. 响应式
+   ========================================================================== */
+@media (max-width: 1100px) {
+    .adm-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adm-grid--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .adm-quick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 860px) {
+    .adm-side { transform: translateX(-100%); transition: transform 0.2s ease; }
+    .adm-side.is-open { transform: translateX(0); box-shadow: var(--a-shadow-lg); }
+    .adm-main { margin-left: 0; }
+    .adm-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+    .adm-content { padding: 16px 14px 30px; }
+    .adm-topbar { padding: 0 14px; }
+    .adm-grid--2, .adm-grid--3, .adm-grid--4 { grid-template-columns: 1fr; }
+    .adm-page-actions { margin-left: 0; width: 100%; }
+}
+
+/* ==========================================================================
+   16. 富文本编辑器（Jodit 4）
+   --------------------------------------------------------------------------
+   只在这里做「融入后台」的微调：边框、圆角、按钮配色跟 .adm-textarea 对齐。
+   Jodit 自带皮肤在 admin/assets/vendor/jodit/jodit.min.css 里，不要直接改
+   （升级会被覆盖），要改外观改本节。
+   ========================================================================== */
+
+/* 外框：与后台输入框同款边框 / 圆角 */
+.adm-field .jodit-container {
+    border: 1.5px solid var(--a-border);
+    border-radius: var(--a-radius-sm);
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.adm-field .jodit-container.jodit_focus,
+.adm-field .jodit-container:focus-within {
+    border-color: var(--a-primary);
+    box-shadow: 0 0 0 3px rgba(255, 80, 0, 0.12);
+}
+
+/* 工具栏 */
+.adm-field .jodit-toolbar__box {
+    background: #FBFCFD;
+    border-bottom: 1px solid var(--a-border);
+    border-radius: var(--a-radius-sm) var(--a-radius-sm) 0 0;
+}
+.adm-field .jodit-toolbar-button:hover,
+.adm-field .jodit-toolbar-button[aria-pressed="true"] {
+    background: var(--a-primary-soft);
+}
+.adm-field .jodit-toolbar-button[aria-pressed="true"] svg { fill: var(--a-primary); }
+
+/* 编辑区 */
+.adm-field .jodit-wysiwyg {
+    background: #fff;
+    color: #2B3440;
+}
+/* 编辑区里的表格与前台详情页同一排版（rich-content.css 会被皮肤样式
+   压住，这里在后台侧再补一层同规则，保证「编辑时看到的」＝「前台样子」） */
+.adm-field .jodit-wysiwyg table { width: 100%; border-collapse: collapse; }
+.adm-field .jodit-wysiwyg th,
+.adm-field .jodit-wysiwyg td { border: 1px solid #E4EAF0; padding: 9px 12px; }
+.adm-field .jodit-wysiwyg thead th { background: #F7F9FB; }
+
+/* 状态栏（字数统计） */
+.adm-field .jodit-status-bar {
+    border-top: 1px solid var(--a-border);
+    background: #FBFCFD;
+    color: var(--a-text-muted);
+    font-size: 12px;
+}
+
+/* 弹窗（插图 / 表格属性）要压在侧边栏、顶栏之上 */
+.jodit-dialog { z-index: 100200 !important; }
+.jodit .jodit-popup, .jodit-popup { z-index: 100100 !important; }
+
+/* 源码模式文本框用等宽字体 */
+.adm-field .jodit-source__box textarea,
+.adm-field .jodit .jodit-source__box textarea {
+    font-family: Consolas, Menlo, "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.65;
+}
+
+/* 「表情」选择面板（editor.php 里 buildEmojiPopup 生成） */
+.xm-emoji-panel {
+    width: 328px;
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 10px 12px;
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(30, 40, 60, 0.16);
+    border-radius: var(--a-radius-sm, 8px);
+}
+.xm-emoji-group {
+    font-size: 12px;
+    color: var(--a-text-muted, #8895A6);
+    margin: 8px 2px 4px;
+}
+.xm-emoji-group:first-child { margin-top: 0; }
+.xm-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 2px;
+}
+.xm-emoji-item {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1;
+    padding: 5px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.12s, transform 0.12s;
+}
+.xm-emoji-item:hover {
+    background: var(--a-primary-soft, rgba(255, 80, 0, 0.1));
+    transform: scale(1.18);
+}
+.xm-emoji-item:active { transform: scale(1); }
+
+/* 收款渠道选择（settings.php），徽标显示每个渠道的配置状态 */
+.adm-pay-channels { flex-direction: column; gap: 8px; align-items: stretch; }
+.adm-pay-channel {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 12px; border: 1.5px solid var(--a-border);
+    border-radius: var(--a-radius-sm); cursor: pointer; transition: border-color .15s;
+}
+.adm-pay-channel:hover { border-color: var(--a-primary); }
+.adm-pay-name { flex: 1; }
+.adm-pay-badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; }
+.adm-pay-badge.ok  { background: #E8F7EE; color: #1E9E5A; }
+.adm-pay-badge.bad { background: #FDEEEE; color: #D9483B; }
+
+/* ==========================================================================
+   17. 客服未读角标（左侧菜单「客服消息」后面的红点数字）
+   ========================================================================== */
+.adm-nav-badge {
+    margin-left: auto;
+    min-width: 18px;
+    padding: 0 6px;
+    line-height: 18px;
+    border-radius: 999px;
+    background: #FF3B30;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+/* 侧边栏收起/窄屏时角标仍要可见 */
+.adm-nav-link.is-active .adm-nav-badge { background: #FF3B30; }
+
+/* ==========================================================================
+   商品轮播图编辑器（goods.php / goods_add.php 共用）
+   ========================================================================== */
+.xm-gallery-editor {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-start;
+}
+.xm-gallery-item {
+    position: relative; width: 92px; height: 92px; border-radius: 10px;
+    border: 1px solid #E4EAF0; overflow: hidden; background: #F7F9FB;
+}
+.xm-gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.xm-gallery-del {
+    position: absolute; top: 2px; right: 2px; width: 22px; height: 22px;
+    border: 0; border-radius: 50%; background: rgba(214,69,65,.92); color: #fff;
+    font-size: 16px; line-height: 20px; cursor: pointer; padding: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.xm-gallery-del:hover { background: #C0392B; }
+.xm-gallery-add {
+    width: 92px; height: 92px; border-radius: 10px; cursor: pointer;
+    border: 2px dashed #C9D3DE; background: #FAFCFE; color: #8A97A6;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; transition: .15s;
+}
+.xm-gallery-add:hover { border-color: var(--a-brand, #FF5000); color: var(--a-brand, #FF5000); }
+
+/* ═══ 订单管理：购买详情弹窗 ═══ */
+.adm-modal-mask {
+    position: fixed; inset: 0; z-index: 9999;
+    background: rgba(18, 28, 40, .55);
+    display: flex; align-items: center; justify-content: center;
+}
+.adm-modal-mask[hidden] { display: none; }
+.adm-modal {
+    width: 560px; max-width: calc(100vw - 32px);
+    background: #fff; border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 50px rgba(0,0,0,.22);
+    animation: admPop .16s ease;
+}
+@keyframes admPop { from { transform: scale(.95); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.adm-modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 22px; border-bottom: 1px solid #EEF2F6; font-size: 16px;
+}
+.adm-modal-close {
+    border: 0; background: none; font-size: 22px; line-height: 1;
+    color: #9AA7B4; cursor: pointer; padding: 0 4px;
+}
+.adm-modal-body { padding: 20px 22px; max-height: 70vh; overflow: auto; }
+.adm-modal-foot { padding: 12px 22px; border-top: 1px solid #EEF2F6; text-align: right; }
+.adm-detail-no { font-size: 12px; color: #8A97A6; margin: 0 0 12px; }
+.adm-detail-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.adm-detail-table th, .adm-detail-table td {
+    padding: 10px 8px; border-bottom: 1px solid #F0F3F7; text-align: left; vertical-align: top;
+}
+.adm-detail-table th { width: 130px; color: #8A97A6; font-weight: 500; }
+.adm-detail-table td { color: #253244; word-break: break-all; }
+
+/* ═══ 收款配置向导 ═══ */
+.adm-card details { border-bottom: 1px solid #F0F3F7; padding: 10px 0; }
+.adm-card details:last-child { border-bottom: none; }
+.adm-card summary { cursor: pointer; font-size: 14px; color: #253244; line-height: 1.8; }
+.adm-card summary strong { color: var(--a-brand, #FF5000); }
+.adm-guide-steps { margin: 12px 0 6px; padding-left: 22px; font-size: 13px; color: #4A5A6A; line-height: 2; }
+.adm-guide-steps code { background: #FFF6F1; color: #C2410C; padding: 1px 5px; border-radius: 4px; }
+.adm-pay-upload { margin-top: 16px; padding-top: 14px; border-top: 1px dashed #E4EAF0; }
+.adm-pay-upload input[type=file] { padding: 9px 12px; height: auto; }

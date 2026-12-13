@@ -1,0 +1,105 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/banner/skin-orange.css —— 皮肤二：橙红活力风
+   --------------------------------------------------------------------------
+   使用品牌主色 #FF5000 做对角渐变大底，与 Logo / 搜索框同色系；
+   登录卡片为纯白浮卡 + 柔和投影，白底页面上的视觉焦点。
+   ========================================================================== */
+
+.skin-orange {
+    background: linear-gradient(118deg, #FF7A2E 0%, #FF5000 46%, #E63F00 100%);
+    padding: 58px 0 66px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 装饰光斑（纯 CSS，无图片） */
+.skin-orange::before {
+    content: "";
+    position: absolute;
+    right: -80px;
+    top: -110px;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+}
+
+/* 底部渐隐过渡，与页面背景自然衔接（跟随 --xm-bg） */
+.skin-orange::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--hero-fade-h, 40px);
+    background: linear-gradient(to bottom,
+                transparent 0%, var(--hero-fade-to, var(--xm-bg)) 100%);
+    pointer-events: none;
+}
+
+/* —— 文案配色 —— */
+.skin-orange .xm-banner-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.skin-orange .xm-banner-title { color: #FFFFFF; text-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+.skin-orange .xm-banner-sub   { color: rgba(255, 255, 255, 0.92); }
+
+.skin-orange .xm-banner-btn--primary {
+    background: #FFFFFF;
+    color: #FF5000;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+.skin-orange .xm-banner-btn--primary:hover { color: #E04600; }
+
+.skin-orange .xm-banner-btn--ghost {
+    background: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.65);
+}
+.skin-orange .xm-banner-btn--ghost:hover { background: rgba(255, 255, 255, 0.14); }
+
+.skin-orange .xm-banner-stats strong { color: #FFFFFF; }
+.skin-orange .xm-banner-stats span   { color: rgba(255, 255, 255, 0.85); }
+
+/* —— 登录卡片：白色浮卡 —— */
+.skin-orange .xm-banner-user {
+    background: #FFFFFF;
+    box-shadow: 0 16px 40px rgba(150, 45, 0, 0.28);
+}
+
+.skin-orange .xm-banner-avatar {
+    background: linear-gradient(135deg, #FFF1EB, #FFE3D4);
+    border: 1px solid #FFD9C4;
+}
+
+.skin-orange .xm-banner-user-hello { color: var(--xm-text, #1E2A3A); }
+.skin-orange .xm-banner-user-tip   { color: var(--xm-text-muted, #8A99A8); }
+
+.skin-orange .xm-banner-login {
+    background: var(--xm-primary, #FF5000);
+    color: #FFFFFF;
+}
+.skin-orange .xm-banner-login:hover { background: var(--xm-primary-dark, #E04600); }
+
+.skin-orange .xm-banner-register {
+    background: var(--xm-primary-light, #FFF1EB);
+    color: #FF5000;
+}
+.skin-orange .xm-banner-register:hover { background: #FFE3D4; }
+
+.skin-orange .xm-banner-user-links {
+    border-top-color: var(--xm-border, #E2E8F0);
+}
+.skin-orange .xm-banner-user-links a       { color: var(--xm-text-sub, #4A5A6A); }
+.skin-orange .xm-banner-user-links a:hover { color: var(--xm-primary, #FF5000); }

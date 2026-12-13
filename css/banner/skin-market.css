@@ -1,0 +1,146 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/banner/skin-market.css —— 皮肤五：「数字市集」· 深蓝金大气风
+   --------------------------------------------------------------------------
+   为「西美市集」数字商品与服务交易平台量身打造：
+     · 深蓝到墨黑的大气渐变底，配合暖金光斑，稳重又有质感；
+     · 白色大标题 + 金色短横线 + 半透明玻璃登录卡；
+     · 金色主按钮、描边次按钮，凸显得体。
+   切换方法：后台「首屏 Banner → 风格皮肤」选择 market，或把
+   inc/config.php 的 $xm_banner_cfg['style'] 改成 'market'。
+   ========================================================================== */
+
+.skin-market {
+    background:
+        radial-gradient(ellipse at 12% 8%, rgba(255, 196, 92, 0.18), transparent 45%),
+        radial-gradient(ellipse at 88% 92%, rgba(86, 140, 220, 0.22), transparent 50%),
+        linear-gradient(120deg, #101C2E 0%, #17293F 48%, #0B1422 100%);
+    padding: 52px 0 60px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* 顶部一条金色细线，增加层次 */
+.skin-market::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #FFC45C, #FF8A3D, #FFC45C);
+}
+
+/* —— 文案区 —— */
+.skin-market .xm-banner-badge {
+    background: rgba(255, 196, 92, 0.14);
+    color: #FFD58A;
+    border: 1px solid rgba(255, 196, 92, 0.38);
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.skin-market .xm-banner-title {
+    color: #FFFFFF;
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.3);
+}
+
+/* 标题下方金色强调线 */
+.skin-market .xm-banner-title::after {
+    content: "";
+    display: block;
+    width: 76px;
+    height: 5px;
+    margin-top: 18px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FFC45C, #FF8A3D);
+}
+
+.skin-market .xm-banner-sub {
+    color: rgba(230, 238, 248, 0.86);
+    max-width: 580px;
+}
+
+/* —— 按钮 —— */
+.skin-market .xm-banner-btn--primary {
+    background: linear-gradient(135deg, #FFC45C, #FF8A3D);
+    color: #201304;
+    border-radius: 10px;
+    font-weight: 700;
+    box-shadow: 0 8px 22px rgba(255, 160, 60, 0.3);
+}
+.skin-market .xm-banner-btn--primary:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+}
+
+.skin-market .xm-banner-btn--ghost {
+    background: rgba(255, 255, 255, 0.06);
+    color: #FFE3B8;
+    border: 1.5px solid rgba(255, 196, 92, 0.5);
+    border-radius: 10px;
+}
+.skin-market .xm-banner-btn--ghost:hover {
+    background: rgba(255, 196, 92, 0.14);
+    color: #FFD58A;
+}
+
+/* —— 数据条 —— */
+.skin-market .xm-banner-stats li {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    backdrop-filter: blur(6px);
+}
+.skin-market .xm-banner-stats strong { color: #FFD58A; }
+.skin-market .xm-banner-stats span   { color: rgba(220, 232, 245, 0.7); }
+
+/* —— 玻璃拟态登录卡 —— */
+.skin-market .xm-banner-user {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+    border: 1px solid rgba(255, 196, 92, 0.28);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(12px);
+    padding: 28px;
+    border-radius: 16px;
+}
+.skin-market .xm-banner-user-hello { color: #FFFFFF; font-weight: 700; }
+.skin-market .xm-banner-user-tip   { color: rgba(230, 238, 248, 0.72); }
+
+.skin-market .xm-banner-avatar {
+    background: rgba(255, 196, 92, 0.16);
+    border: 1px solid rgba(255, 196, 92, 0.4);
+}
+
+.skin-market .xm-banner-login {
+    background: linear-gradient(135deg, #FFC45C, #FF8A3D);
+    color: #201304;
+    font-weight: 700;
+    border-radius: 10px;
+}
+.skin-market .xm-banner-login:hover { filter: brightness(1.06); }
+
+.skin-market .xm-banner-register {
+    background: transparent;
+    color: #FFE3B8;
+    border: 1px solid rgba(255, 196, 92, 0.5);
+    border-radius: 10px;
+}
+.skin-market .xm-banner-register:hover { background: rgba(255, 196, 92, 0.14); }
+
+.skin-market .xm-banner-user-links { border-top-color: rgba(255, 255, 255, 0.14); }
+.skin-market .xm-banner-user-links a       { color: rgba(230, 238, 248, 0.82); }
+.skin-market .xm-banner-user-links a:hover { color: #FFD58A; }
+
+/* —— 轮播 / 广告位（若切到 carousel 结构也保持协调） —— */
+.skin-market .xm-banner-ad {
+    color: #fff;
+    border-radius: 14px;
+}

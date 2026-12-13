@@ -1,0 +1,95 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ==========================================================================
+   css/banner/skin-gradient.css —— 皮肤一：深蓝商务风（默认）
+   --------------------------------------------------------------------------
+   沿用原 .hero 的深蓝径向渐变基因，光感从左上打过来；
+   登录卡片为玻璃拟态（半透明白），和深底形成层次。
+   ========================================================================== */
+
+.skin-gradient {
+    background: radial-gradient(var(--hero-bg-angle, circle at 12% 28%),
+                var(--hero-bg-1, #2C3E50), var(--hero-bg-2, #1A252F));
+    padding: 58px 0 66px;
+    position: relative;
+}
+
+/* 底部渐隐过渡，与页面背景自然衔接（跟随 --xm-bg） */
+.skin-gradient::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--hero-fade-h, 40px);
+    background: linear-gradient(to bottom,
+                transparent 0%, var(--hero-fade-to, var(--xm-bg)) 100%);
+    pointer-events: none;
+}
+
+/* —— 文案配色 —— */
+.skin-gradient .xm-banner-badge {
+    background: rgba(255, 80, 0, 0.18);
+    color: #FFB088;
+    border: 1px solid rgba(255, 80, 0, 0.45);
+}
+
+.skin-gradient .xm-banner-title { color: #FFFFFF; }
+.skin-gradient .xm-banner-sub   { color: rgba(255, 255, 255, 0.78); }
+
+.skin-gradient .xm-banner-btn--primary {
+    background: var(--xm-primary, #FF5000);
+    color: #FFFFFF;
+    box-shadow: 0 6px 18px rgba(255, 80, 0, 0.35);
+}
+.skin-gradient .xm-banner-btn--primary:hover { background: var(--xm-primary-dark, #E04600); }
+
+.skin-gradient .xm-banner-btn--ghost {
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.skin-gradient .xm-banner-btn--ghost:hover { background: rgba(255, 255, 255, 0.20); }
+
+.skin-gradient .xm-banner-stats strong { color: #FFFFFF; }
+.skin-gradient .xm-banner-stats span   { color: rgba(255, 255, 255, 0.6); }
+
+/* —— 登录卡片：玻璃拟态 —— */
+.skin-gradient .xm-banner-user {
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+}
+
+.skin-gradient .xm-banner-avatar {
+    background: linear-gradient(135deg, #FF6000, #E77000);
+    color: #FFFFFF;
+}
+
+.skin-gradient .xm-banner-user-hello { color: #FFFFFF; }
+.skin-gradient .xm-banner-user-tip   { color: rgba(255, 255, 255, 0.65); }
+
+.skin-gradient .xm-banner-login {
+    background: var(--xm-primary, #FF5000);
+    color: #FFFFFF;
+}
+.skin-gradient .xm-banner-login:hover { background: var(--xm-primary-dark, #E04600); }
+
+.skin-gradient .xm-banner-register {
+    background: transparent;
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+}
+.skin-gradient .xm-banner-register:hover { background: rgba(255, 255, 255, 0.12); }
+
+.skin-gradient .xm-banner-user-links {
+    border-top-color: rgba(255, 255, 255, 0.14);
+}
+.skin-gradient .xm-banner-user-links a       { color: rgba(255, 255, 255, 0.78); }
+.skin-gradient .xm-banner-user-links a:hover { color: #FFB088; }

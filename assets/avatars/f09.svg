@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img">
+  <title>西美市集头像 f09</title>
+  <circle cx="48" cy="48" r="48" fill="#E9F7F1"/>
+  <path d="M18 96c0-15 13-25 30-25s30 10 30 25z" fill="#FF6B35"/>
+  <path d="M42 66h12v12a6 6 0 0 1-12 0z" fill="#C08552"/>
+  <ellipse cx="48" cy="50" rx="18" ry="20" fill="#C08552"/>
+  <circle cx="30" cy="52" r="3.4" fill="#C08552"/>
+  <circle cx="66" cy="52" r="3.4" fill="#C08552"/>
+  <circle cx="48" cy="20" r="8" fill="#5C5C66"/><path d="M30 44c0-12 8-20 18-20s18 8 18 20c0 2-2 3-3 1-4-7-8-9-15-9s-11 2-15 9c-1 2-3 1-3-1z" fill="#5C5C66"/>
+  <path d="M36 46c3-2 7-2 9 0M53 46c3-2 7-2 9 0" fill="none" stroke="#3A2A20" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="41" cy="53" r="2.4" fill="#22303C"/><circle cx="57" cy="53" r="2.4" fill="#22303C"/>
+  <path d="M43 62c2 2 8 2 10 0" fill="none" stroke="#B36A5A" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="35" cy="58" r="3" fill="#F19A8E" opacity="0.35"/>
+  <circle cx="61" cy="58" r="3" fill="#F19A8E" opacity="0.35"/>
+  <path d="M35 49l-3-1M63 49l3-1" stroke="#22303C" stroke-width="1.4" stroke-linecap="round"/>
+</svg>

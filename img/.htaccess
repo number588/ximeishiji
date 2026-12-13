@@ -1,0 +1,34 @@
+# ============================================================================
+#  img/ .htaccess —— 上传目录「禁止执行脚本」，只允许当图片读
+# ----------------------------------------------------------------------------
+#  上传接口已经做了后缀白名单 + getimagesize 真图校验，
+#  但万一以后有人改了上传逻辑、或被绕过塞进一个 xxx.php.jpg，
+#  这里再兜一层：任何脚本后缀都不许执行，直接 403。
+#
+#  ★ 这是「纵深防御」：安全不能只靠一道门。
+# ============================================================================
+
+# 1. 禁止执行任何脚本类型（即使被上传进来也只能当文件下载）
+<FilesMatch "\.(php|php3|php4|php5|php7|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# 2. 如果主机支持，直接关掉本目录的 PHP 解析器（更彻底）
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# 3. 不允许目录浏览
+Options -Indexes

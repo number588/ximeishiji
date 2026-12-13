@@ -1,0 +1,159 @@
+/*
+ * ============================================================================
+ *  版权所有 (c) amulet365
+ *  联系邮箱：706306221@qq.com
+ *  未经授权，不得复制、传播或用于商业用途。
+ * ============================================================================
+ */
+/* ============================================================================
+   css/rich-content.css —— 富文本正文样式（一处定义，前后台共用）
+   ----------------------------------------------------------------------------
+   谁在用：
+     1. 前台商品详情页 goods.php → <div class="goods-rich rich-content">；
+     2. 后台 TinyMCE 编辑器的 iframe 内容区（body_class = "rich-content"，
+        见 admin/inc/editor.php）。
+   为什么共用一份：
+     后台编辑器里看到什么，前台就长什么样（所见即所得）。如果两处各写一套，
+     运营排版时会对不上，改样式还要改两次。
+
+   约定：
+     · 所有规则都挂在 .rich-content 下，不会影响站点其它模块；
+     · 颜色取自 css/index.css 的全局变量（--xm-*），没有变量时用兜底色值；
+     · 想调整详情页排版，只改本文件即可，前台/编辑器同步生效。
+   ========================================================================== */
+
+.rich-content {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #2B3440;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* 首尾元素不留多余空白，避免和卡片内边距叠加显得很空 */
+.rich-content > *:first-child { margin-top: 0 !important; }
+.rich-content > *:last-child  { margin-bottom: 0 !important; }
+
+/* ---- 段落 / 换行 ---- */
+.rich-content p { margin: 0 0 14px; }
+.rich-content br  { line-height: 1.9; }
+
+/* ---- 标题（详情里常用的三级层次） ---- */
+.rich-content h1,
+.rich-content h2,
+.rich-content h3,
+.rich-content h4,
+.rich-content h5 {
+    margin: 26px 0 12px;
+    font-weight: 700;
+    line-height: 1.45;
+    color: #1E2A3A;
+}
+.rich-content h1 { font-size: 24px; }
+.rich-content h2 { font-size: 21px; }
+.rich-content h3 { font-size: 18px; padding-left: 10px; border-left: 4px solid #FF5000; }
+.rich-content h4 { font-size: 16px; }
+.rich-content h5 { font-size: 15px; }
+
+/* ---- 强调 ---- */
+.rich-content strong, .rich-content b { font-weight: 700; color: #1E2A3A; }
+.rich-content em, .rich-content i { font-style: italic; }
+.rich-content a { color: #FF5000; text-decoration: none; border-bottom: 1px dashed rgba(255, 80, 0, 0.45); }
+.rich-content a:hover { border-bottom-style: solid; }
+
+/* ---- 列表 ---- */
+.rich-content ul,
+.rich-content ol { margin: 0 0 14px; padding-left: 24px; }
+.rich-content li { margin: 4px 0; }
+.rich-content ul li { list-style: disc; }
+.rich-content ol li { list-style: decimal; }
+
+/* ---- 图片 ---- */
+.rich-content img {
+    max-width: 100%;
+    height: auto;
+    vertical-align: middle;
+    border: 0;
+    border-radius: 8px;
+}
+/* 独占一段的图片居中，左右浮动的图（编辑器里设置过对齐）保持原样 */
+.rich-content p > img:only-child {
+    display: block;
+    margin: 18px auto;
+}
+.rich-content figure { margin: 18px 0; text-align: center; }
+.rich-content figure img { margin: 0 auto; }
+.rich-content figcaption {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #8A99A8;
+    text-align: center;
+}
+
+/* ---- 表格（建材参数、规格对比常用） ---- */
+.rich-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    font-size: 14px;
+    line-height: 1.7;
+}
+.rich-content thead th {
+    background: #F7F9FB;
+    font-weight: 600;
+    color: #1E2A3A;
+}
+.rich-content th,
+.rich-content td {
+    border: 1px solid #E4EAF0;
+    padding: 9px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+.rich-content tbody tr:nth-child(even) td { background: #FCFDFE; }
+
+/* ---- 引用 / 分割线 ---- */
+.rich-content blockquote {
+    margin: 18px 0;
+    padding: 12px 18px;
+    border-left: 4px solid #FFD1BB;
+    background: #FFF7F3;
+    color: #55657A;
+    border-radius: 0 8px 8px 0;
+}
+.rich-content hr {
+    margin: 26px 0;
+    border: 0;
+    border-top: 1px solid #E4EAF0;
+}
+
+/* ---- 视频（media 插件插入的播放器）自适应 16:9 ---- */
+.rich-content iframe,
+.rich-content video {
+    max-width: 100%;
+    border: 0;
+    border-radius: 8px;
+}
+.rich-content .rich-video {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    margin: 18px 0;
+    overflow: hidden;
+    border-radius: 8px;
+}
+.rich-content .rich-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* ---- 空状态（商品还没写详情时） ---- */
+.rich-content .goods-rich-empty {
+    margin: 0;
+    padding: 36px 0;
+    text-align: center;
+    color: #8A99A8;
+    font-size: 14px;
+}

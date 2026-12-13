@@ -1,0 +1,40 @@
+══════════════════════════════════════════════════════════════════════
+ Jodit Editor 4.18.12 —— 版本与许可说明
+══════════════════════════════════════════════════════════════════════
+
+ 一、这是什么
+   后台富文本编辑器（商品详情 / 单页正文用的排版工具），替代旧系统
+   的 KindEditor 4.1.10。由 admin/inc/editor.php 统一调用。
+   官网 https://xdsoft.net/jodit/ · 源码 https://github.com/xdan/jodit
+
+ 二、许可协议（这是选它最重要的原因）
+   · 标准 MIT 许可证（全文见本目录 LICENSE.txt）：
+     免费商用、无功能限制、不需要 license key，也允许随程序分发；
+   · 对比过的同类（都没用上的原因）：
+       TinyMCE 7 社区版  —— GPL-2.0+ 双授权，分发代码有传染约束；
+       CKEditor 5        —— GPL，同上；
+       wangEditor 5      —— MIT 但没有源码模式，表格能力弱，维护放缓。
+   · 集成时已配置 license_key 无需任何注册 / API Key。
+
+ 三、本目录保留了哪些文件（旧 KindEditor 253 个 → 这里 3 个）
+   jodit.min.js    编辑器本体（fat 版：全部插件 + 全部语言内置简体中文）
+   jodit.min.css   编辑器皮肤与图标
+   LICENSE.txt     MIT 许可证全文
+
+ 四、升级方法
+   1. 到 https://github.com/xdan/jodit/releases 或 npm（jodit 包）下载新版；
+   2. 用 es2021/jodit.fat.min.js、jodit.fat.min.css 同名覆盖本目录两个文件；
+   3. 本目录之外的文件一律不要动：
+      · 外观微调 → admin/assets/css/admin.css 第 16 节；
+      · 正文排版 → css/rich-content.css（前台详情页与编辑器共用）；
+      · 初始化 / 工具栏按钮 / 上传逻辑 → admin/inc/editor.php。
+
+ 五、上传接口
+   图片统一传到 admin/editor_upload.php（登录 + CSRF 头 + 图片白名单 +
+   服务端随机文件名），落盘到站点 img/ 目录，与商品主图同一套校验。
+
+ 六、历史包袱去哪了
+   旧系统的 kindeditor/ 整目录（4.2MB，253 个文件，含可公开访问的
+   演示上传脚本）已整体移到「备份/kindeditor-旧版编辑器…」目录，
+   程序里没有任何引用；确认新编辑器用着没问题后可以整个删掉。
+══════════════════════════════════════════════════════════════════════

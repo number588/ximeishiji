@@ -1,0 +1,34 @@
+# ============================================================
+# 西美市集 GitHub 仓库忽略规则
+# 目的：防止运行时产生的密码 / 密钥 / 备份被误传到公开仓库
+# ============================================================
+
+# 数据库配置：由 install/ 安装向导生成，含真实账号密码，切勿提交
+# 仓库内只保留 db.config.example.php 作为模板
+linkglobal/configs/db.config.php
+
+# 运行时数据：日志、数据库备份、缓存（保留目录占位文件）
+storage/*
+!storage/.htaccess
+!storage/index.html
+
+# 支付密钥与收款码：真实运营时在后台上传，切勿提交
+pay/keys/*
+!pay/keys/.htaccess
+!pay/keys/说明-密钥放这里.txt
+pay/qr/*
+!pay/qr/说明-收款码放这里.txt
+
+# 安装锁文件（装完才有，重装需删除）
+install/installed.lock
+
+# 临时 / 备份 / 编辑器 / 系统文件
+*.tmp
+*.temp
+*.bak
+*.log
+*.swp
+*~
+Thumbs.db
+.DS_Store
+.project
